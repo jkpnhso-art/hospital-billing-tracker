@@ -53,7 +53,6 @@
   .hidden { display: none !important; }
   pre { background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; }
 
-  /* รูปแบบสำหรับสั่งพิมพ์รายงาน (Print / PDF) */
   .print-only { display: none; }
   @media print {
     @page { size: A4 portrait; margin: 12mm; }
@@ -346,7 +345,7 @@
 
 <script>
 // ลิงก์ Web App (/exec) ของ Google Apps Script
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_I5OM-KGL64_qKcxG1JsPR0Bd_IyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_I5OM-KGL64_qKcxG1JsPR0Bd_IyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
 const ADMIN_PIN = '2569';
 
 const SCHEMES = [
@@ -386,8 +385,6 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 const isClosed = st => st === 'แก้ไขแล้ว' || st === 'ปิดเคส/เรียกเก็บไม่ได้';
 const getKey = () => localStorage.getItem('billing_key') || '';
 const setKey = k => localStorage.setItem('billing_key', k);
-const getGasUrl = () => localStorage.getItem('billing_gas_url') || DEFAULT_GAS_URL;
-const setGasUrl = u => localStorage.setItem('billing_gas_url', u);
 
 const formatThaiMonth = ym => {
   if (!ym || ym === 'ALL') return 'ทุกเดือนทั้งหมด';
@@ -400,11 +397,8 @@ const formatThaiDate = ymd => {
   return `${d} ${THAI_MONTHS[m - 1] || ''} ${y + 543}`;
 };
 
-// เชื่อมต่อ Google Apps Script ผ่าน fetch() สำหรับ GitHub Pages
 async function callServer(action, payload = {}) {
-  const url = getGasUrl();
-  if (!url) throw new Error('ยังไม่ได้ตั้งค่าลิงก์ Web App URL');
-  const res = await fetch(url, {
+  const res = await fetch(GAS_WEB_APP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, key: getKey(), ...payload })
@@ -530,7 +524,6 @@ async function loadData() {
       <span style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn-gray" onclick="loadData()">ลองใหม่</button>
         <button class="btn-gray" onclick="askKey()">ใส่รหัสเข้าใช้งาน</button>
-        <button class="btn-gray" onclick="askGasUrl()">ตั้งค่าลิงก์ Web App</button>
       </span>
     `);
   }
@@ -540,14 +533,6 @@ function askKey() {
   const k = prompt('กรุณากรอกรหัสเข้าใช้งานระบบ (ACCESS_KEY ในไฟล์ รหัส.gs):', getKey());
   if (k !== null) {
     setKey(k.trim());
-    loadData();
-  }
-}
-
-function askGasUrl() {
-  const u = prompt('วางลิงก์ Web App (/exec) จาก Google Apps Script:', getGasUrl());
-  if (u !== null && u.trim()) {
-    setGasUrl(u.trim());
     loadData();
   }
 }
