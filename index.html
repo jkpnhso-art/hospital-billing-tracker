@@ -13,8 +13,9 @@
   h1 { margin: 0; font-size: 20px; }
   .sub { margin: 4px 0 0; color: #cbd5e1; font-size: 13px; }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit; font-weight: 600; transition: opacity .15s; }
-  button:hover { opacity: .9; }
+  button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit; font-weight: 600; transition: opacity .15s, transform .1s; }
+  button:hover { opacity: .92; }
+  button:active { transform: scale(0.99); }
   .btn-dark { background: #1e293b; color: #7dd3fc; border-color: #334155; }
   .btn-admin { background: #1e293b; color: #cbd5e1; border-color: #334155; }
   .btn-admin.on { background: #d97706; color: #fff; border-color: #fbbf24; }
@@ -48,8 +49,10 @@
   .bar-fill { height: 100%; background: #0284c7; border-radius: 999px; }
   .filter-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .filter-bar select, .filter-bar input { width: auto; min-width: 180px; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 24px; z-index: 50; }
-  .modal-box { background: #fff; border-radius: 12px; max-width: 680px; width: 100%; padding: 22px; }
+  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: center; overflow-y: auto; padding: 20px; z-index: 50; }
+  .modal-box { background: #fff; border-radius: 14px; max-width: 680px; width: 100%; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0,0,0,.25); }
+  .welcome-box { background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%); color: #fff; border: 1px solid #334155; border-radius: 18px; max-width: 500px; width: 100%; padding: 32px 28px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,.5); }
+  .dev-tag { display: inline-block; background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; margin: 14px 0 20px; letter-spacing: 0.3px; }
   .hidden { display: none !important; }
   pre { background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; }
 
@@ -72,12 +75,27 @@
 </head>
 <body>
 
+<!-- WELCOME SPLASH SCREEN -->
+<div id="welcomeModal" class="modal no-print">
+  <div class="welcome-box">
+    <div style="font-size:38px;margin-bottom:8px;">🏥</div>
+    <h2 style="margin:0;font-size:21px;line-height:1.4;color:#f8fafc;">ระบบตรวจจับและวิเคราะห์ปัญหา<br>การเรียกเก็บค่ารักษาพยาบาล</h2>
+    <div style="color:#94a3b8;font-size:13px;margin-top:6px;">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ</div>
+    <div class="dev-tag">✨ ออกแบบและพัฒนาโดย จ่าUC ✨</div>
+    <div style="text-align:left;margin-bottom:18px;">
+      <label style="color:#cbd5e1;font-size:13px;margin-bottom:6px;">ชื่อผู้ปฏิบัติงาน / ผู้บันทึก (ระบุหรือไม่ระบุก็ได้)</label>
+      <input type="text" id="welcomeUserInput" placeholder="เช่น พี่เต๋า, น้องแอน..." style="background:#0f172a;color:#fff;border-color:#475569;padding:10px 12px;">
+    </div>
+    <button class="btn-blue" onclick="enterSystem()" style="width:100%;padding:12px;font-size:15px;border-radius:10px;background:linear-gradient(90deg,#0284c7,#0ea5e9);">เข้าสู่ระบบใช้งาน</button>
+  </div>
+</div>
+
 <header class="no-print">
   <div class="wrap">
     <div class="top-row">
       <div>
         <h1>ระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล</h1>
-        <div class="sub">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ</div>
+        <div class="sub">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ · <span style="color:#7dd3fc;">ออกแบบและพัฒนาโดย จ่าUC</span></div>
       </div>
       <div class="btns">
         <button class="btn-dark" id="btnUser" onclick="changeUser()">ผู้ใช้งาน: ยังไม่ระบุ</button>
@@ -144,9 +162,16 @@
           <div class="fg"><label>สิทธิ์การรักษา *</label><select id="fScheme" onchange="updateIssueDatalist()"></select></div>
         </div>
         <div class="fg">
-          <label>ปัญหาที่พบ (เลือกจากรายการหรือพิมพ์ใหม่) *</label>
-          <input type="text" id="fIssue" list="issueList" placeholder="พิมพ์ค้นหาหรือเลือกปัญหาจาก Dropdown..." required>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label style="margin:0;">ปัญหาที่พบ (คลิกเลือกจากรายการ หรือพิมพ์ปัญหาใหม่เองได้ทันที) *</label>
+            <span id="issueCountHint" style="font-size:12px;color:#0284c7;font-weight:600;"></span>
+          </div>
+          <input type="text" id="fIssue" list="issueList" placeholder="คลิกช่องนี้เพื่อเลือกจากรายการ หรือพิมพ์ปัญหาใหม่..." required autocomplete="off">
           <datalist id="issueList"></datalist>
+          <div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
+            <input type="checkbox" id="fSaveToCatalog" checked style="width:auto;margin:0;">
+            <label for="fSaveToCatalog" style="margin:0;font-weight:400;cursor:pointer;">หากเป็นหัวข้อปัญหาใหม่ ให้บันทึกเก็บเข้า Dropdown ของสิทธิ์นี้โดยอัตโนมัติ</label>
+          </div>
         </div>
         <div class="row3">
           <div class="fg"><label>ช่องทาง / ระบบที่เกี่ยวข้อง *</label><select id="fChannel" required></select></div>
@@ -274,14 +299,14 @@
   <!-- TAB: CATALOG -->
   <section id="view-catalog" class="hidden no-print">
     <div class="card">
-      <h3 style="margin-top:0">จัดการหัวข้อปัญหา (Dropdown)</h3>
+      <h3 style="margin-top:0">จัดการหัวข้อปัญหา (Dropdown แยกตามสิทธิ์การรักษา)</h3>
       <div class="row2" style="margin-bottom:14px;">
         <div><label>เลือกสิทธิ์การรักษา</label><select id="catScheme" onchange="renderCatalog()"></select></div>
         <div>
-          <label>เพิ่มหัวข้อปัญหาใหม่</label>
+          <label>เพิ่มหัวข้อปัญหาใหม่ในสิทธิ์ที่เลือก</label>
           <div style="display:flex;gap:8px;">
             <input type="text" id="newCatText" placeholder="พิมพ์หัวข้อปัญหาใหม่...">
-            <button class="btn-blue" onclick="addCatalogItem()">+ เพิ่ม</button>
+            <button class="btn-blue" onclick="addCatalogItem()">+ เพิ่มรายการ</button>
           </div>
         </div>
       </div>
@@ -344,8 +369,9 @@
 </div>
 
 <script>
-// ลิงก์ Web App (/exec) ของ Google Apps Script
-const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_l5OM-KGL64_qKcxG1JsPR0Bd_lyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
+// การตั้งค่าเชื่อมต่อ Google Apps Script (ฝังรหัสอัตโนมัติ ไม่แสดงป๊อปอัปถามรหัสตอนเปิดเว็บ)
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_I5OM-KGL64_qKcxG1JsPR0Bd_IyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
+const DEFAULT_ACCESS_KEY = 'cash_11490';
 const ADMIN_PIN = '2569';
 
 const SCHEMES = [
@@ -358,21 +384,66 @@ const SCHEMES = [
   { id: 'SSS', name: 'สิทธิ์ประกันสังคม', short: 'ประกันสังคม', color: '#7c3aed' },
   { id: 'UC', name: 'สิทธิหลักประกันสุขภาพถ้วนหน้า', short: 'บัตรทอง (UC)', color: '#ea580c' }
 ];
-const CHANNELS = ['e-Claim / FDH', 'CSOP (ผู้ป่วยนอก)', 'CIPN (ผู้ป่วยใน)', 'วางบิล / เรียกเก็บต้นสังกัด', 'จุดลงทะเบียน / ตรวจสอบสิทธิ์', 'การเงิน / รับชำระเงินหน้าเคาน์เตอร์', 'ระบบเวชระเบียน / สรุปชาร์ต', 'อื่นๆ'];
+const CHANNELS = ['e-Claim / FDH', 'CSOP (ผู้ป่วยนอก)', 'CIPN (ผู้ป่วยใน)', 'เครื่อง EDC / ระบบปิดสิทธิ', 'วางบิล / เรียกเก็บต้นสังกัด', 'จุดลงทะเบียน / ตรวจสอบสิทธิ์', 'การเงิน / รับชำระเงินหน้าเคาน์เตอร์', 'ระบบเวชระเบียน / สรุปชาร์ต', 'อื่นๆ'];
 const CAUSE_TYPES = ['ระบบขัดข้อง/ไม่เชื่อมโยง (HIS / e-Claim / FDH / ระบบตรวจสอบสิทธิ์)', 'ผู้ปฏิบัติงาน: คีย์ข้อมูลผิด/ไม่ครบ/ตกหล่น', 'ผู้ปฏิบัติงาน: ไม่ปฏิบัติตามขั้นตอน/ดำเนินการล่าช้า', 'สิทธิ์ผู้ป่วย: สิทธิ์ว่าง/หมดสิทธิ์/ไม่ตรงทะเบียน', 'เอกสารไม่ครบ/ไม่ตรงเงื่อนไข (ผู้ป่วยหรือหน่วยงานอื่น)', 'หน่วยงานภายนอก: ตอบกลับ/ชำระเงินล่าช้า', 'เกณฑ์/ข้อกำหนดการจ่ายเปลี่ยนแปลง', 'อื่นๆ'];
 const DEPARTMENTS = ['งานลงทะเบียน/ตรวจสอบสิทธิ์', 'งานการเงิน/รับชำระเงิน', 'งานเวชระเบียน/สรุปชาร์ต', 'งานเรียกเก็บ/หลังบ้าน', 'ห้องยา/เภสัชกรรม', 'แพทย์/พยาบาลผู้ให้บริการ', 'ศูนย์คอมพิวเตอร์/IT', 'หน่วยงานภายนอก', 'อื่นๆ'];
 const STATUSES = ['รอตรวจสอบ', 'กำลังดำเนินการ', 'แก้ไขแล้ว', 'ปิดเคส/เรียกเก็บไม่ได้'];
 const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 
+// ฐานข้อมูลปัญหาเบื้องต้นแยกตาม 8 สิทธิ์การรักษา (อ้างอิงจากหน้างานจริง)
 const DEFAULT_CATALOG = {
-  CGD: ['ส่งเบิก CSOP ไม่ผ่าน / ติด Error รหัสยา TMT', 'ส่งเบิก CIPN (ผู้ป่วยใน) ติด C', 'ระบบยืนยันตัวตน/สแกนนิ้ว (EDC/ThaiID) ขัดข้อง', 'เบิกจ่ายตรงไม่ได้ (สิทธิถูกระงับชั่วคราว)', 'รายการยานอกบัญชียาหลักแห่งชาติ (NED) ขาดเอกสาร DUE Form'],
-  LGO: ['สิทธิ์ อปท. ไม่อัปเดตในระบบตรวจสอบสิทธิ์', 'ส่งเบิกผ่านระบบ e-Claim / FDH ติด C', 'รอหนังสือรับรองสิทธิ์จากต้นสังกัด อปท.'],
-  BMA: ['ตรวจสอบสิทธิ์ในระบบ กทม. ไม่พบข้อมูล', 'เอกสารประกอบการเบิกจ่ายไม่ครบถ้วน'],
-  BMTA: ['ไม่มีหนังสือส่งตัวจากต้นสังกัด ขสมก.', 'วงเงินค่ารักษาพยาบาลเกินเกณฑ์ ขสมก.'],
-  SRT: ['ขาดหนังสือรับรองสิทธิ์จากการรถไฟฯ (รฟท.)', 'รายการค่าห้อง/อาหารเกินอัตรา รฟท.'],
-  CASH: ['ผู้ป่วยค้างชำระค่ารักษาพยาบาล', 'คีย์รายการค่ารักษาพยาบาลผิดพลาด', 'ผู้ป่วยขอเปลี่ยนสิทธิ์ย้อนหลัง'],
-  SSS: ['ส่งเบิกกรณีฉุกเฉิน (72 ชม.) ติดเงื่อนไขประกันสังคม', 'ขาดหนังสือส่งตัวจากโรงพยาบาลตามสิทธิ์', 'ระบบตรวจสอบสิทธิ์ประกันสังคมขัดข้อง'],
-  UC: ['ไม่ได้ขอรหัสยืนยันตัวตน (Authen Code) หรือไม่ได้ปิดสิทธิ', 'ส่งเบิก e-Claim / FDH ติด C', 'กรณี OP Anywhere / นอกเขต ข้อมูลคัดกรองไม่ครบ', 'เกิดภาวะสิทธิว่าง ณ วันรับบริการ']
+  CGD: [
+    'ส่งเบิก CSOP (ผู้ป่วยนอก) ไม่ผ่าน / ติด Error รหัสยา TMT หรือรหัสกรมบัญชีกลาง',
+    'ส่งเบิก CIPN (ผู้ป่วยใน) ติด C / ข้อมูลสรุปชาร์ตหรือรหัสโรคไม่สมบูรณ์',
+    'ระบบยืนยันตัวตน / สแกนนิ้ว / ThaiID / เครื่อง EDC ขัดข้อง ณ จุดบริการ',
+    'เบิกจ่ายตรงไม่ได้ (สิทธิถูกระงับชั่วคราว / ยังไม่ลงทะเบียนเบิกจ่ายตรง)',
+    'รายการยานอกบัญชียาหลักแห่งชาติ (NED) ขาดใบรับรองแพทย์ / DUE Form (เกณฑ์ ว.114 / ว.124)',
+    'ผู้ป่วยในเบิกค่าห้อง/ค่าอาหาร หรืออุปกรณ์อวัยวะเทียมเกินอัตราที่กรมบัญชีกลางกำหนด',
+    'ส่งเบิกกรณีอุบัติเหตุฉุกเฉิน (UCEP / นอกเวลาราชการ) เอกสารรับรองไม่ครบ'
+  ],
+  LGO: [
+    'ปิดสิทธิ อปท. ผ่านเครื่อง EDC ไม่ได้ (ตามประกาศ สปสช. ว5783) / ติดขัดการปิดสิทธิทางเลือกอื่น',
+    'สิทธิ์ อปท. ไม่อัปเดตในระบบตรวจสอบสิทธิ์ (ขึ้นสิทธิว่าง หรือค้างสิทธิเดิม)',
+    'ส่งเบิกค่ารักษาพยาบาล อปท. ผ่านระบบ e-Claim / FDH ติด C',
+    'รอหนังสือรับรองสิทธิ์ / ใบส่งตัวจากต้นสังกัด อปท. (อบต./เทศบาล/อบจ.)',
+    'รายการยานอกบัญชียาหลักฯ (NED) หรือค่าอุปกรณ์เกินเกณฑ์เบิกจ่าย อปท.'
+  ],
+  BMA: [
+    'ตรวจสอบสิทธิ์ข้าราชการ/ลูกจ้าง กทม. ไม่พบข้อมูลในระบบตรวจสอบสิทธิ์',
+    'เอกสารประกอบการเบิกจ่ายต้นสังกัด กทม. ไม่ครบถ้วน',
+    'ส่งเบิกค่ารักษาผู้ป่วยในหรือค่าอุปกรณ์เกินอัตราที่ กทม. กำหนด'
+  ],
+  BMTA: [
+    'ไม่มีหนังสือส่งตัว / ใบรับรองสิทธิจากต้นสังกัด ขสมก.',
+    'วงเงินค่ารักษาพยาบาลเกินเกณฑ์ที่ ขสมก. กำหนด',
+    'เบิกค่ายา/เวชภัณฑ์นอกรายการที่ ขสมก. อนุมัติ'
+  ],
+  SRT: [
+    'ขาดหนังสือรับรองสิทธิ์จากการรถไฟแห่งประเทศไทย (รฟท.)',
+    'รายการค่าห้อง/ค่าอาหาร หรือค่าบริการเกินอัตราที่ รฟท. กำหนด',
+    'ใบรับรองแพทย์/เอกสารประกอบการเบิกจ่ายไม่ครบตามเงื่อนไข รฟท.'
+  ],
+  CASH: [
+    'ผู้ป่วยค้างชำระค่ารักษาพยาบาล / ขอทำสัญญาผ่อนชำระ',
+    'คีย์รายการค่ารักษาพยาบาล / ค่าหัตถการ / ค่ายาหน้าเคาน์เตอร์ผิดพลาด',
+    'ผู้ป่วยขอเปลี่ยนสิทธิ์การรักษาย้อนหลัง (มีสิทธิ์รักษาพยาบาลแต่ไม่ได้แจ้งตอนลงทะเบียน)',
+    'ปรับปรุงยอด / คืนเงินค่าบริการทางการแพทย์หน้าเคาน์เตอร์'
+  ],
+  SSS: [
+    'ส่งเบิกกรณีฉุกเฉิน (72 ชม.) ติดเงื่อนไข / เกณฑ์สำนักงานประกันสังคม',
+    'ขาดหนังสือส่งตัวจากโรงพยาบาลตามสิทธิ์ประกันสังคม (กรณีส่งต่อ)',
+    'ระบบตรวจสอบสิทธิ์ประกันสังคมขัดข้อง / ข้อมูลสิทธิซ้ำซ้อนกับกองทุนอื่น',
+    'เบิกค่าบริการทางการแพทย์กรณีทันตกรรม / โรคเรื้อรัง / ล้างไต เกินวงเงินที่กำหนด',
+    'ส่งข้อมูลเบิกจ่ายกองทุนเงินทดแทน (ประสบอันตรายจากการทำงาน) เอกสารไม่ครบ'
+  ],
+  UC: [
+    'ไม่ได้ขอรหัสยืนยันตัวตน (Authen Code) หรือไม่ได้ปิดสิทธิหลังรับบริการ',
+    'ส่งเบิก New e-Claim / FDH ติด C (รหัสโรค ICD-10 / หัตถการ / ข้อมูล F16 ไม่ครบ)',
+    'กรณี OP Anywhere / ผู้ป่วยนอกข้ามเขต ข้อมูลการคัดกรองหรือรหัสบริการไม่ครบเงื่อนไข',
+    'เกิดภาวะสิทธิว่าง ณ วันรับบริการ / ยังไม่ดำเนินการโอนย้ายสิทธิทหารกองประจำการ (OSS)',
+    'เบิกจ่ายรายการ Fee Schedule / บริการสร้างเสริมสุขภาพฯ (P&P) ไม่ผ่านเกณฑ์ สปสช.',
+    'ผู้ป่วยใน (IP / DRG) ติด C หรือแพทย์สรุปชาร์ตล่าช้าเกินกำหนดส่งเบิก'
+  ]
 };
 
 let records = [];
@@ -383,7 +454,7 @@ let activeTab = 'dashboard';
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const isClosed = st => st === 'แก้ไขแล้ว' || st === 'ปิดเคส/เรียกเก็บไม่ได้';
-const getKey = () => localStorage.getItem('billing_key') || '';
+const getKey = () => localStorage.getItem('billing_key') || DEFAULT_ACCESS_KEY;
 const setKey = k => localStorage.setItem('billing_key', k);
 
 const formatThaiMonth = ym => {
@@ -396,6 +467,17 @@ const formatThaiDate = ymd => {
   const [y, m, d] = ymd.split('-').map(Number);
   return `${d} ${THAI_MONTHS[m - 1] || ''} ${y + 543}`;
 };
+
+function enterSystem() {
+  const inputName = document.getElementById('welcomeUserInput').value.trim();
+  if (inputName) {
+    currentUser = inputName;
+    localStorage.setItem('billing_recorder', currentUser);
+    document.getElementById('fRecorder').value = currentUser;
+    updateTopBar();
+  }
+  document.getElementById('welcomeModal').classList.add('hidden');
+}
 
 async function callServer(action, payload = {}) {
   const res = await fetch(GAS_WEB_APP_URL, {
@@ -413,6 +495,18 @@ function setBanner(type, html) {
   const el = document.getElementById('syncBanner');
   el.className = 'banner no-print ' + (type === 'ok' ? 'b-ok' : type === 'err' ? 'b-err' : 'b-load');
   el.innerHTML = html;
+}
+
+function mergeCatalog(serverCatalog) {
+  const merged = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+  if (serverCatalog && typeof serverCatalog === 'object') {
+    Object.keys(serverCatalog).forEach(sc => {
+      const base = merged[sc] || [];
+      const extra = Array.isArray(serverCatalog[sc]) ? serverCatalog[sc] : [];
+      merged[sc] = Array.from(new Set([...extra, ...base]));
+    });
+  }
+  return merged;
 }
 
 function initSelects() {
@@ -435,6 +529,7 @@ function initSelects() {
   fill('eStatus', STATUSES);
   document.getElementById('fDate').value = todayStr();
   document.getElementById('fRecorder').value = currentUser;
+  document.getElementById('welcomeUserInput').value = currentUser;
   updateTopBar();
   updateIssueDatalist();
 }
@@ -500,6 +595,8 @@ function updateIssueDatalist() {
   const sc = document.getElementById('fScheme').value;
   const list = catalog[sc] || [];
   document.getElementById('issueList').innerHTML = list.map(i => `<option value="${i.replace(/"/g, '&quot;')}">`).join('');
+  const hint = document.getElementById('issueCountHint');
+  if (hint) hint.textContent = `(มีหัวข้อแนะนำ ${list.length} รายการ)`;
 }
 
 function toggleAddSolution() {
@@ -515,7 +612,7 @@ async function loadData() {
   try {
     const d = await callServer('list');
     records = d.records || [];
-    if (d.catalog && Object.keys(d.catalog).length > 0) catalog = d.catalog;
+    catalog = mergeCatalog(d.catalog);
     setBanner('ok', `● เชื่อมต่อฐานข้อมูล Google Sheets เรียบร้อยแล้ว (ข้อมูลทั้งหมด ${records.length} รายการ)`);
     renderAll();
   } catch (err) {
@@ -523,14 +620,14 @@ async function loadData() {
       <span>เชื่อมต่อไม่สำเร็จ: ${err.message}</span>
       <span style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn-gray" onclick="loadData()">ลองใหม่</button>
-        <button class="btn-gray" onclick="askKey()">ใส่รหัสเข้าใช้งาน</button>
+        <button class="btn-gray" onclick="askKey()">เปลี่ยนรหัสเข้าใช้งาน</button>
       </span>
     `);
   }
 }
 
 function askKey() {
-  const k = prompt('กรุณากรอกรหัสเข้าใช้งานระบบ (ACCESS_KEY ในไฟล์ รหัส.gs):', getKey());
+  const k = prompt('กรุณากรอกรหัสเข้าใช้งานระบบ:', getKey());
   if (k !== null) {
     setKey(k.trim());
     loadData();
@@ -556,6 +653,7 @@ function renderAll() {
   renderDashboard();
   renderLogs();
   if (activeTab === 'report') renderReport();
+  if (activeTab === 'catalog') renderCatalog();
 }
 
 function renderDashboard() {
@@ -738,11 +836,21 @@ async function submitAdd(e) {
   const sol = document.getElementById('fSolution').value.trim();
   if (isClosed(st) && !sol) return alert('กรุณาระบุวิธีแก้ไข / เหตุผลการปิดเคส');
 
+  const schemeId = document.getElementById('fScheme').value;
+  const issueText = document.getElementById('fIssue').value.trim();
+  const shouldSaveCat = document.getElementById('fSaveToCatalog').checked;
+
+  // หากเป็นหัวข้อปัญหาใหม่และติ๊กบันทึกเข้า Dropdown ให้เพิ่มเข้าคลังทันที
+  const isNewIssue = issueText && !(catalog[schemeId] || []).includes(issueText);
+  if (isNewIssue && shouldSaveCat) {
+    catalog[schemeId] = [issueText, ...(catalog[schemeId] || [])];
+  }
+
   const rec = {
     id: 'REC-' + Date.now().toString(36).toUpperCase(),
     date: document.getElementById('fDate').value,
-    schemeId: document.getElementById('fScheme').value,
-    issue: document.getElementById('fIssue').value.trim(),
+    schemeId,
+    issue: issueText,
     channel: document.getElementById('fChannel').value,
     hn: document.getElementById('fHn').value.trim() || '-',
     amount: Number(document.getElementById('fAmount').value) || 0,
@@ -768,6 +876,9 @@ async function submitAdd(e) {
 
   try {
     await callServer('add', { record: rec, actor: recorder });
+    if (isNewIssue && shouldSaveCat) {
+      await callServer('catalogAdd', { schemeId, text: issueText, actor: recorder });
+    }
     setBanner('ok', '● บันทึกข้อมูลรายการ ' + rec.id + ' ลง Google Sheets เรียบร้อยแล้ว');
   } catch (err) {
     setBanner('err', 'บันทึกไม่สำเร็จ: ' + err.message);
@@ -861,7 +972,9 @@ async function addCatalogItem() {
   const sc = document.getElementById('catScheme').value;
   const txt = document.getElementById('newCatText').value.trim();
   if (!txt) return;
-  catalog[sc] = [txt, ...(catalog[sc] || [])];
+  if (!(catalog[sc] || []).includes(txt)) {
+    catalog[sc] = [txt, ...(catalog[sc] || [])];
+  }
   document.getElementById('newCatText').value = '';
   renderCatalog();
   updateIssueDatalist();
@@ -900,10 +1013,6 @@ function exportCSV() {
 }
 
 initSelects();
-if (!getKey()) {
-  const k = prompt('กรุณากรอกรหัสเข้าใช้งานระบบ (cash_11490):', 'cash_11490');
-  if (k !== null) setKey(k.trim());
-}
 loadData();
 </script>
 </body>
