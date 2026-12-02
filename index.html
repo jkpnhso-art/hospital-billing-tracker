@@ -83,10 +83,21 @@
     <div style="color:#94a3b8;font-size:13px;margin-top:6px;">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ</div>
     <div class="dev-tag">✨ ออกแบบและพัฒนาโดย จ่าUC ✨</div>
     <div style="text-align:left;margin-bottom:18px;">
-      <label style="color:#cbd5e1;font-size:13px;margin-bottom:6px;">ชื่อผู้ปฏิบัติงาน / ผู้บันทึก (ระบุหรือไม่ระบุก็ได้)</label>
-      <input type="text" id="welcomeUserInput" placeholder="เช่น พี่เต๋า, น้องแอน..." style="background:#0f172a;color:#fff;border-color:#475569;padding:10px 12px;">
+      <label style="color:#cbd5e1;font-size:13px;margin-bottom:6px;">แผนก/ส่วนที่รายงาน</label>
+      <input type="text" id="welcomeDeptInput" list="welcomeDeptList" placeholder="คลิกเลือกหรือพิมพ์ชื่อแผนก/ส่วนที่รายงาน..." style="background:#0f172a;color:#fff;border-color:#475569;padding:10px 12px;" autocomplete="off">
+      <datalist id="welcomeDeptList">
+        <option value="ศูนย์เก็บเงินรายได้">
+        <option value="งานประกันสุขภาพ">
+        <option value="งานลงทะเบียน/ตรวจสอบสิทธิ์">
+        <option value="งานการเงิน/รับชำระเงิน">
+        <option value="งานเวชระเบียน/สรุปชาร์ต">
+        <option value="งานเรียกเก็บ/หลังบ้าน">
+        <option value="ห้องยา/เภสัชกรรม">
+        <option value="แผนกผู้ป่วยนอก (OPD)">
+        <option value="แผนกผู้ป่วยใน (IPD)">
+      </datalist>
     </div>
-    <button class="btn-blue" onclick="enterSystem()" style="width:100%;padding:12px;font-size:15px;border-radius:10px;background:linear-gradient(90deg,#0284c7,#0ea5e9);">เข้าสู่ระบบใช้งาน</button>
+    <button type="button" class="btn-blue" onclick="enterSystem()" style="width:100%;padding:12px;font-size:15px;border-radius:10px;background:linear-gradient(90deg,#0284c7,#0ea5e9);">เข้าสู่ระบบใช้งาน</button>
   </div>
 </div>
 
@@ -98,7 +109,7 @@
         <div class="sub">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ · <span style="color:#7dd3fc;">ออกแบบและพัฒนาโดย จ่าUC</span></div>
       </div>
       <div class="btns">
-        <button class="btn-dark" id="btnUser" onclick="changeUser()">ผู้ใช้งาน: ยังไม่ระบุ</button>
+        <button class="btn-dark" id="btnUser" onclick="changeUser()">แผนก/ส่วน: ยังไม่ระบุ</button>
         <button class="btn-admin" id="btnAdmin" onclick="toggleAdmin()">โหมด Admin</button>
         <button class="btn-purple" onclick="printCurrentReport()">🖨️ พิมพ์รายงาน</button>
         <button class="btn-green" onclick="exportCSV()">Export Excel (CSV)</button>
@@ -191,7 +202,7 @@
           <input type="text" id="fSolution" placeholder="ระบุวิธีแก้ไขหรือเหตุผลปิดเคส">
         </div>
         <div class="row2">
-          <div class="fg"><label>ผู้บันทึก (เจ้าของรายการ) *</label><input type="text" id="fRecorder" required placeholder="ระบุชื่อ / ชื่อเล่นผู้บันทึก"></div>
+          <div class="fg"><label>แผนก/ส่วนที่รายงาน (ผู้บันทึก) *</label><input type="text" id="fRecorder" required placeholder="ระบุแผนก/ส่วน หรือชื่อผู้รายงาน"></div>
           <div class="fg" style="display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;">
             <button type="button" class="btn-gray" onclick="switchTab('dashboard')">ยกเลิก</button>
             <button type="submit" class="btn-blue">Save (บันทึกข้อมูล)</button>
@@ -205,7 +216,7 @@
   <section id="view-logs" class="hidden">
     <div class="card">
       <div class="filter-bar no-print" style="margin-bottom:14px;">
-        <input type="text" id="txtSearch" oninput="renderLogs()" placeholder="ค้นหาปัญหา, HN, ผู้บันทึก, สิทธิ์..." style="min-width:280px;">
+        <input type="text" id="txtSearch" oninput="renderLogs()" placeholder="ค้นหาปัญหา, HN, แผนก/ผู้บันทึก, สิทธิ์..." style="min-width:280px;">
         <select id="selStatus" onchange="renderLogs()">
           <option value="ALL">ทุกสถานะ</option>
           <option value="รอตรวจสอบ">รอตรวจสอบ</option>
@@ -265,7 +276,7 @@
           <div id="repByDept"></div>
         </div>
         <div class="card" style="margin-bottom:14px;">
-          <h4 style="margin:0 0 10px;">4. จำนวนเคสแยกตามผู้บันทึก</h4>
+          <h4 style="margin:0 0 10px;">4. จำนวนเคสแยกตามแผนก/ส่วนที่รายงาน</h4>
           <div id="repByRecorder"></div>
         </div>
       </div>
@@ -323,7 +334,7 @@
       </div>
       <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>เวลา</th><th>การกระทำ</th><th>รหัสเคส</th><th>ผู้ดำเนินการ</th><th>รายละเอียด</th></tr></thead>
+          <thead><tr><th>เวลา</th><th>การกระทำ</th><th>รหัสเคส</th><th>แผนก/ผู้ดำเนินการ</th><th>รายละเอียด</th></tr></thead>
           <tbody id="auditBody"></tbody>
         </table>
       </div>
@@ -357,7 +368,7 @@
     <div id="editSolBox" class="hidden" style="background:#ecfdf5;padding:12px;border-radius:8px;border:1px solid #a7f3d0;margin-bottom:12px;">
       <div class="row2">
         <div class="fg"><label>วันที่ดำเนินการเสร็จ *</label><input type="date" id="eResDate"></div>
-        <div class="fg"><label>ผู้ดำเนินการ *</label><input type="text" id="eResBy"></div>
+        <div class="fg"><label>แผนก/ผู้ดำเนินการ *</label><input type="text" id="eResBy"></div>
       </div>
       <div class="fg" style="margin-bottom:0;"><label>วิธีแก้ไข / เหตุผลปิดเคส *</label><input type="text" id="eSolution"></div>
     </div>
@@ -369,9 +380,8 @@
 </div>
 
 <script>
-// การตั้งค่าเชื่อมต่อ Google Apps Script (ฝังรหัสอัตโนมัติ ไม่แสดงป๊อปอัปถามรหัสตอนเปิดเว็บ)
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_I5OM-KGL64_qKcxG1JsPR0Bd_IyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
-const DEFAULT_ACCESS_KEY = 'cash_11490';
+const ACCESS_KEY = 'cash_11490';
 const ADMIN_PIN = '2569';
 
 const SCHEMES = [
@@ -390,7 +400,6 @@ const DEPARTMENTS = ['งานลงทะเบียน/ตรวจสอบ
 const STATUSES = ['รอตรวจสอบ', 'กำลังดำเนินการ', 'แก้ไขแล้ว', 'ปิดเคส/เรียกเก็บไม่ได้'];
 const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 
-// ฐานข้อมูลปัญหาเบื้องต้นแยกตาม 8 สิทธิ์การรักษา (อ้างอิงจากหน้างานจริง)
 const DEFAULT_CATALOG = {
   CGD: [
     'ส่งเบิก CSOP (ผู้ป่วยนอก) ไม่ผ่าน / ติด Error รหัสยา TMT หรือรหัสกรมบัญชีกลาง',
@@ -449,13 +458,19 @@ const DEFAULT_CATALOG = {
 let records = [];
 let catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
 let isAdmin = sessionStorage.getItem('billing_admin_mode') === '1';
-let currentUser = localStorage.getItem('billing_recorder') || '';
+
+// ล้างค่า cash_11490 หากเคยบันทึกผิดช่องเป็นชื่อแผนก/ผู้บันทึก
+let savedDept = localStorage.getItem('billing_recorder') || '';
+if (savedDept === ACCESS_KEY) {
+  savedDept = '';
+  localStorage.removeItem('billing_recorder');
+}
+localStorage.removeItem('billing_key');
+let currentUser = savedDept;
 let activeTab = 'dashboard';
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const isClosed = st => st === 'แก้ไขแล้ว' || st === 'ปิดเคส/เรียกเก็บไม่ได้';
-const getKey = () => localStorage.getItem('billing_key') || DEFAULT_ACCESS_KEY;
-const setKey = k => localStorage.setItem('billing_key', k);
 
 const formatThaiMonth = ym => {
   if (!ym || ym === 'ALL') return 'ทุกเดือนทั้งหมด';
@@ -469,9 +484,9 @@ const formatThaiDate = ymd => {
 };
 
 function enterSystem() {
-  const inputName = document.getElementById('welcomeUserInput').value.trim();
-  if (inputName) {
-    currentUser = inputName;
+  const inputDept = document.getElementById('welcomeDeptInput').value.trim();
+  if (inputDept) {
+    currentUser = inputDept;
     localStorage.setItem('billing_recorder', currentUser);
     document.getElementById('fRecorder').value = currentUser;
     updateTopBar();
@@ -479,16 +494,27 @@ function enterSystem() {
   document.getElementById('welcomeModal').classList.add('hidden');
 }
 
-async function callServer(action, payload = {}) {
-  const res = await fetch(GAS_WEB_APP_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, key: getKey(), ...payload })
-  });
-  if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
-  return data;
+async function callServer(action, payload = {}, retries = 2) {
+  let lastErr;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, key: ACCESS_KEY, ...payload })
+      });
+      if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
+      return data;
+    } catch (err) {
+      lastErr = err;
+      if (i < retries) await new Promise(r => setTimeout(r, 800));
+    }
+  }
+  throw lastErr;
 }
 
 function setBanner(type, html) {
@@ -529,20 +555,20 @@ function initSelects() {
   fill('eStatus', STATUSES);
   document.getElementById('fDate').value = todayStr();
   document.getElementById('fRecorder').value = currentUser;
-  document.getElementById('welcomeUserInput').value = currentUser;
+  document.getElementById('welcomeDeptInput').value = currentUser;
   updateTopBar();
   updateIssueDatalist();
 }
 
 function updateTopBar() {
-  document.getElementById('btnUser').textContent = 'ผู้ใช้งาน: ' + (currentUser || 'ยังไม่ระบุ (คลิกตั้งชื่อ)');
+  document.getElementById('btnUser').textContent = 'แผนก/ส่วน: ' + (currentUser || 'ยังไม่ระบุ (คลิกตั้งค่า)');
   const bAdm = document.getElementById('btnAdmin');
   bAdm.textContent = isAdmin ? '👑 โหมด Admin (คลิกออก)' : 'โหมด Admin';
   bAdm.className = 'btn-admin' + (isAdmin ? ' on' : '');
 }
 
 function changeUser() {
-  const n = prompt('ระบุชื่อผู้บันทึก / ผู้ใช้งานปัจจุบัน:', currentUser);
+  const n = prompt('ระบุแผนก/ส่วนที่รายงาน:', currentUser);
   if (n === null) return;
   currentUser = n.trim();
   localStorage.setItem('billing_recorder', currentUser);
@@ -617,20 +643,11 @@ async function loadData() {
     renderAll();
   } catch (err) {
     setBanner('err', `
-      <span>เชื่อมต่อไม่สำเร็จ: ${err.message}</span>
+      <span>เชื่อมต่อไม่สำเร็จ (${err.message}) — หากใช้ Chrome แนะนำให้ลองเปิดผ่านโหมดไม่ระบุตัวตน (Ctrl+Shift+N) หรือปิดส่วนขยายบล็อกโฆษณา</span>
       <span style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn-gray" onclick="loadData()">ลองใหม่</button>
-        <button class="btn-gray" onclick="askKey()">เปลี่ยนรหัสเข้าใช้งาน</button>
       </span>
     `);
-  }
-}
-
-function askKey() {
-  const k = prompt('กรุณากรอกรหัสเข้าใช้งานระบบ:', getKey());
-  if (k !== null) {
-    setKey(k.trim());
-    loadData();
   }
 }
 
@@ -811,13 +828,13 @@ function renderLogs() {
       const sc = SCHEMES.find(s => s.id === r.schemeId) || { short: r.schemeId, color: '#64748b' };
       const ok = canEdit(r);
       return `<tr>
-        <td><strong>${r.date}</strong><br><span style="color:#64748b;font-size:12px;">HN: ${r.hn || '-'} | โดย: ${r.recorder || '-'}</span></td>
+        <td><strong>${r.date}</strong><br><span style="color:#64748b;font-size:12px;">HN: ${r.hn || '-'} | แผนก/ส่วน: ${r.recorder || '-'}</span></td>
         <td><span class="badge" style="background:${sc.color};color:#fff;">${sc.short}</span><br><span style="font-size:12px;color:#64748b;">${r.channel || ''}</span></td>
         <td><strong>${r.issue}</strong>${r.note ? `<br><span style="font-size:12px;color:#64748b;">หมายเหตุ: ${r.note}</span>` : ''}</td>
         <td><strong>${Number(r.amount || 0).toLocaleString()}</strong></td>
         <td><span class="badge" style="background:#f1f5f9;color:#334155;">${r.status}</span></td>
         <td class="no-print">
-          ${ok ? `<button class="btn-blue" style="padding:4px 8px;font-size:12px;" onclick="openEdit('${r.id}')">แก้ไข</button>` : '<span style="color:#94a3b8;font-size:12px;">เฉพาะผู้บันทึก</span>'}
+          ${ok ? `<button class="btn-blue" style="padding:4px 8px;font-size:12px;" onclick="openEdit('${r.id}')">แก้ไข</button>` : '<span style="color:#94a3b8;font-size:12px;">เฉพาะแผนกผู้บันทึก</span>'}
           ${isAdmin ? ` <button class="btn-red" onclick="deleteRec('${r.id}')">ลบ</button>` : ''}
         </td>
       </tr>`;
@@ -827,7 +844,7 @@ function renderLogs() {
 async function submitAdd(e) {
   e.preventDefault();
   const recorder = document.getElementById('fRecorder').value.trim();
-  if (!recorder) return alert('กรุณาระบุชื่อผู้บันทึก');
+  if (!recorder) return alert('กรุณาระบุแผนก/ส่วนที่รายงาน');
   currentUser = recorder;
   localStorage.setItem('billing_recorder', currentUser);
   updateTopBar();
@@ -840,7 +857,6 @@ async function submitAdd(e) {
   const issueText = document.getElementById('fIssue').value.trim();
   const shouldSaveCat = document.getElementById('fSaveToCatalog').checked;
 
-  // หากเป็นหัวข้อปัญหาใหม่และติ๊กบันทึกเข้า Dropdown ให้เพิ่มเข้าคลังทันที
   const isNewIssue = issueText && !(catalog[schemeId] || []).includes(issueText);
   if (isNewIssue && shouldSaveCat) {
     catalog[schemeId] = [issueText, ...(catalog[schemeId] || [])];
@@ -889,7 +905,7 @@ function openEdit(id) {
   const r = records.find(x => x.id === id);
   if (!r || !canEdit(r)) return;
   document.getElementById('eId').value = r.id;
-  document.getElementById('editTitle').textContent = 'แก้ไขรายการ ' + r.id + ' (ผู้บันทึก: ' + (r.recorder || '-') + ')';
+  document.getElementById('editTitle').textContent = 'แก้ไขรายการ ' + r.id + ' (แผนก/ส่วน: ' + (r.recorder || '-') + ')';
   document.getElementById('eDate').value = r.date || '';
   document.getElementById('eScheme').value = r.schemeId || 'UC';
   document.getElementById('eIssue').value = r.issue || '';
@@ -1002,7 +1018,7 @@ async function loadAudit() {
 }
 
 function exportCSV() {
-  const headers = ['รหัสเคส', 'วันที่', 'สิทธิ์การรักษา', 'ปัญหาที่พบ', 'ช่องทาง', 'HN', 'ผู้บันทึก', 'มูลค่า(บาท)', 'สถานะ', 'หมายเหตุ', 'ต้นเหตุ', 'หน่วยงาน', 'วิธีแก้ไข'];
+  const headers = ['รหัสเคส', 'วันที่', 'สิทธิ์การรักษา', 'ปัญหาที่พบ', 'ช่องทาง', 'HN', 'แผนก/ส่วนที่รายงาน', 'มูลค่า(บาท)', 'สถานะ', 'หมายเหตุ', 'ต้นเหตุ', 'หน่วยงาน', 'วิธีแก้ไข'];
   const q = v => `"${String(v || '').replace(/"/g, '""')}"`;
   const rows = getFilteredRecords().map(r => [r.id, r.date, r.schemeId, q(r.issue), q(r.channel), q(r.hn), q(r.recorder), r.amount, r.status, q(r.note), q(r.causeType), q(r.dept), q(r.solution)].join(','));
   const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
