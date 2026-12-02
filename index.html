@@ -80,7 +80,7 @@
   <div class="welcome-box">
     <div style="font-size:38px;margin-bottom:8px;">🏥</div>
     <h2 style="margin:0;font-size:21px;line-height:1.4;color:#f8fafc;">ระบบตรวจจับและวิเคราะห์ปัญหา<br>การเรียกเก็บค่ารักษาพยาบาล</h2>
-    <div style="color:#94a3b8;font-size:13px;margin-top:6px;">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ</div>
+    <div style="color:#94a3b8;font-size:13px;margin-top:6px;">ครอบคลุม 9 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ</div>
     <div class="dev-tag">✨ ออกแบบและพัฒนาโดย จ่าUC ✨</div>
     <div style="text-align:left;margin-bottom:18px;">
       <label style="color:#cbd5e1;font-size:13px;margin-bottom:6px;">แผนก/ส่วนที่รายงาน</label>
@@ -109,7 +109,7 @@
     <div class="top-row">
       <div>
         <h1>ระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล</h1>
-        <div class="sub">ครอบคลุม 8 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ · <span style="color:#7dd3fc;">ออกแบบและพัฒนาโดย จ่าUC</span></div>
+        <div class="sub">ครอบคลุม 9 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ · <span style="color:#7dd3fc;">ออกแบบและพัฒนาโดย จ่าUC</span></div>
       </div>
       <div class="btns">
         <button class="btn-dark" id="btnUser" onclick="changeUser()">แผนก/ส่วน: ยังไม่ระบุ</button>
@@ -149,7 +149,7 @@
     <div class="grid4" id="kpiGrid"></div>
     <div class="row2">
       <div class="card">
-        <h3 style="margin-top:0">จำนวนปัญหาแยกตามสิทธิ์การรักษา (8 สิทธิ์)</h3>
+        <h3 style="margin-top:0">จำนวนปัญหาแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h3>
         <div id="schemeBars"></div>
       </div>
       <div class="card">
@@ -269,7 +269,7 @@
 
       <div class="row2">
         <div class="card" style="margin-bottom:14px;">
-          <h4 style="margin:0 0 10px;">1. สรุปแยกตามสิทธิ์การรักษา (8 สิทธิ์)</h4>
+          <h4 style="margin:0 0 10px;">1. สรุปแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h4>
           <div id="repByScheme"></div>
         </div>
         <div class="card" style="margin-bottom:14px;">
@@ -415,7 +415,8 @@ const SCHEMES = [
   { id: 'SRT', name: 'สิทธิ์การรถไฟแห่งประเทศไทย', short: 'รฟท.', color: '#dc2626' },
   { id: 'CASH', name: 'สิทธิ์ชำระเงินสด', short: 'ชำระเงินสด', color: '#475569' },
   { id: 'SSS', name: 'สิทธิ์ประกันสังคม', short: 'ประกันสังคม', color: '#7c3aed' },
-  { id: 'UC', name: 'สิทธิหลักประกันสุขภาพถ้วนหน้า', short: 'บัตรทอง (UC)', color: '#ea580c' }
+  { id: 'UC', name: 'สิทธิหลักประกันสุขภาพถ้วนหน้า', short: 'บัตรทอง (UC)', color: '#ea580c' },
+  { id: 'ACT_WCF', name: 'สิทธิ์ พ.ร.บ./กองทุนทดแทน', short: 'พ.ร.บ./กองทุนทดแทน', color: '#0d9488' }
 ];
 const CHANNELS = ['e-Claim / FDH', 'CSOP (ผู้ป่วยนอก)', 'CIPN (ผู้ป่วยใน)', 'เครื่อง EDC / ระบบปิดสิทธิ', 'วางบิล / เรียกเก็บต้นสังกัด', 'จุดลงทะเบียน / ตรวจสอบสิทธิ์', 'การเงิน / รับชำระเงินหน้าเคาน์เตอร์', 'ระบบเวชระเบียน / สรุปชาร์ต', 'อื่นๆ'];
 const CAUSE_TYPES = ['ระบบขัดข้อง/ไม่เชื่อมโยง (HIS / e-Claim / FDH / ระบบตรวจสอบสิทธิ์)', 'ผู้ปฏิบัติงาน: คีย์ข้อมูลผิด/ไม่ครบ/ตกหล่น', 'ผู้ปฏิบัติงาน: ไม่ปฏิบัติตามขั้นตอน/ดำเนินการล่าช้า', 'สิทธิ์ผู้ป่วย: สิทธิ์ว่าง/หมดสิทธิ์/ไม่ตรงทะเบียน', 'เอกสารไม่ครบ/ไม่ตรงเงื่อนไข (ผู้ป่วยหรือหน่วยงานอื่น)', 'หน่วยงานภายนอก: ตอบกลับ/ชำระเงินล่าช้า', 'เกณฑ์/ข้อกำหนดการจ่ายเปลี่ยนแปลง', 'อื่นๆ'];
@@ -475,6 +476,13 @@ const DEFAULT_CATALOG = {
     'เกิดภาวะสิทธิว่าง ณ วันรับบริการ / ยังไม่ดำเนินการโอนย้ายสิทธิทหารกองประจำการ (OSS)',
     'เบิกจ่ายรายการ Fee Schedule / บริการสร้างเสริมสุขภาพฯ (P&P) ไม่ผ่านเกณฑ์ สปสช.',
     'ผู้ป่วยใน (IP / DRG) ติด C หรือแพทย์สรุปชาร์ตล่าช้าเกินกำหนดส่งเบิก'
+  ],
+  ACT_WCF: [
+    'ขาดสำเนาบันทึกประจำวันตำรวจ / สำเนากรมธรรม์ พ.ร.บ. / สำเนาทะเบียนรถ',
+    'ค่ารักษาพยาบาลเกินวงเงินคุ้มครองเบื้องต้น พ.ร.บ. (30,000 บาท) รอผลพิสูจน์ถูก-ผิด',
+    'ส่งเบิกค่ารักษา พ.ร.บ. ผ่านระบบ e-Claim / บริษัทกลางคุ้มครองผู้ประสบภัยจากรถ ไม่ผ่าน',
+    'ขาดหนังสือส่งตัวนายจ้าง (แบบ กท.44) หรือแบบแจ้งการประสบอันตราย (กท.16) ของกองทุนเงินทดแทน',
+    'บริษัทประกันภัย / กองทุนเงินทดแทน ปฏิเสธการจ่ายหรือชำระเงินล่าช้าเกินกำหนด'
   ]
 };
 
@@ -564,7 +572,7 @@ function initSelects() {
     el.innerHTML = (firstOpt ? `<option value="${firstOpt[0]}">${firstOpt[1]}</option>` : '') +
       arr.map(x => typeof x === 'string' ? `<option value="${x}">${x}</option>` : `<option value="${x.id}">${x.name}</option>`).join('');
   };
-  fill('selScheme', SCHEMES, ['ALL', 'ทุกสิทธิ์การรักษา (8 สิทธิ์)']);
+  fill('selScheme', SCHEMES, ['ALL', 'ทุกสิทธิ์การรักษา (9 สิทธิ์)']);
   fill('fScheme', SCHEMES);
   fill('eScheme', SCHEMES);
   fill('catScheme', SCHEMES);
@@ -781,7 +789,7 @@ function renderReport() {
   const list = getFilteredRecords();
   const mVal = document.getElementById('selMonth').value;
   const scVal = document.getElementById('selScheme').value;
-  const scName = scVal === 'ALL' ? 'ทุกสิทธิ์การรักษา (8 สิทธิ์)' : (SCHEMES.find(s => s.id === scVal)?.name || scVal);
+  const scName = scVal === 'ALL' ? 'ทุกสิทธิ์การรักษา (9 สิทธิ์)' : (SCHEMES.find(s => s.id === scVal)?.name || scVal);
 
   document.getElementById('repTitle').textContent = `รายงานสรุปปัญหาการเรียกเก็บค่ารักษาพยาบาล — ${formatThaiMonth(mVal)}`;
   document.getElementById('repSub').textContent = `ขอบเขตสิทธิ์: ${scName} | วันที่ออกรายงาน: ${formatThaiDate(todayStr())}`;
