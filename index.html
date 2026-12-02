@@ -599,13 +599,8 @@ function updateTopBar() {
 }
 
 function changeUser() {
-  const n = prompt('ระบุแผนก/ส่วนที่รายงาน:', currentUser);
-  if (n === null) return;
-  currentUser = n.trim();
-  localStorage.setItem('billing_recorder', currentUser);
-  document.getElementById('fRecorder').value = currentUser;
-  updateTopBar();
-  renderAll();
+  document.getElementById('welcomeDeptInput').value = currentUser;
+  document.getElementById('welcomeModal').classList.remove('hidden');
 }
 
 function toggleAdmin() {
