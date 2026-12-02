@@ -674,18 +674,40 @@ async function loadData() {
   }
 }
 
+function normalizeDateStr(d) {
+  const s = String(d || '').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    let y = Number(m[1]);
+    if (y > 2400) y -= 543;
+    return `${y}-${m[2]}-${m[3]}`;
+  }
+  return s;
+}
+
+function resetFilters() {
+  document.getElementById('selMonth').value = 'ALL';
+  document.getElementById('selScheme').value = 'ALL';
+  if (document.getElementById('txtSearch')) document.getElementById('txtSearch').value = '';
+  if (document.getElementById('selStatus')) document.getElementById('selStatus').value = 'ALL';
+  renderAll();
+}
+
 function getFilteredRecords() {
   const m = document.getElementById('selMonth').value;
   const sc = document.getElementById('selScheme').value;
-  return records.filter(r => (m === 'ALL' || String(r.date).startsWith(m)) && (sc === 'ALL' || r.schemeId === sc));
+  return records.filter(r => {
+    const nd = normalizeDateStr(r.date);
+    return (m === 'ALL' || nd.startsWith(m)) && (sc === 'ALL' || r.schemeId === sc);
+  });
 }
 
 function renderAll() {
   document.getElementById('tabCount').textContent = records.length;
   const curM = todayStr().slice(0, 7);
-  const months = Array.from(new Set([curM, ...records.map(r => String(r.date || '').slice(0, 7)).filter(Boolean)])).sort().reverse();
+  const months = Array.from(new Set([curM, ...records.map(r => normalizeDateStr(r.date).slice(0, 7)).filter(x => /^\d{4}-\d{2}$/.test(x))])).sort().reverse();
   const selM = document.getElementById('selMonth');
-  const prevVal = selM.value || curM;
+  const prevVal = selM.value || 'ALL';
   selM.innerHTML = `<option value="ALL">ทุกเดือนทั้งหมด</option>` + months.map(m => `<option value="${m}">ประจำเดือน ${formatThaiMonth(m)}</option>`).join('');
   selM.value = months.includes(prevVal) || prevVal === 'ALL' ? prevVal : 'ALL';
 
@@ -846,7 +868,7 @@ function renderLogs() {
   });
 
   document.getElementById('logsBody').innerHTML = list.length === 0
-    ? '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:30px;">ไม่พบรายการข้อมูล</td></tr>'
+    ? `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:30px;">ไม่พบรายการข้อมูลตามเงื่อนไขที่กรอง ${records.length > 0 ? `<br><button class="btn-blue" style="margin-top:8px;" onclick="resetFilters()">แสดงข้อมูลทั้งหมด (${records.length} รายการ)</button>` : ''}</td></tr>`
     : list.map(r => {
       const sc = SCHEMES.find(s => s.id === r.schemeId) || { short: r.schemeId, color: '#64748b' };
       const ok = canEdit(r);
