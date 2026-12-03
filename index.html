@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -131,10 +133,11 @@
     /* Grids */
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .row-chart { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 14px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .grid4 { grid-template-columns: repeat(2, 1fr); }
-      .row2, .row3 { grid-template-columns: 1fr; }
+      .row2, .row3, .row-chart { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
       .grid4 { grid-template-columns: 1fr; }
@@ -149,6 +152,9 @@
     }
     .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
     .kpi-val { font-size: 26px; font-weight: 700; }
+
+    /* Chart Boxes */
+    .chart-wrap { position: relative; height: 310px; width: 100%; }
 
     /* Progress Bars */
     .bar-item { margin-bottom: 11px; }
@@ -337,13 +343,36 @@
         </div>
       </div>
 
+      <!-- แถวกราฟแท่ง & กราฟวงกลม % -->
+      <div class="row-chart">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;">📊 กราฟแท่ง: จำนวนเคสแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h3>
+            <span style="font-size:12px;color:#64748b;">ชี้ที่แท่งเพื่อดูมูลค่า (บาท)</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartSchemeBar"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;">🍩 กราฟวงกลม: สัดส่วนกลุ่มต้นเหตุปัญหา (%)</h3>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartCausePie"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถวสรุปมูลค่า & Top 5 ปัญหา -->
       <div class="row2">
         <div class="card">
-          <h3 style="margin:0 0 14px;font-size:16px;">จำนวนปัญหาแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h3>
+          <h3 style="margin:0 0 14px;font-size:16px;">💰 สรุปมูลค่าผลกระทบแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h3>
           <div id="dashByScheme"></div>
         </div>
         <div class="card">
-          <h3 style="margin:0 0 14px;font-size:16px;">Top 5 ปัญหาที่พบบ่อยที่สุด</h3>
+          <h3 style="margin:0 0 14px;font-size:16px;">🔥 Top 5 ปัญหาที่พบบ่อยที่สุด</h3>
           <div id="dashTopIssues"></div>
         </div>
       </div>
@@ -420,13 +449,13 @@
               </select>
             </div>
             <div>
-              <label>หน่วยงานที่เกี่ยวข้อง *</label>
+        <label>หน่วยงานที่เกี่ยวข้อง *</label>
               <select id="fDept" required>
                 <option value="">-- เลือกหน่วยงาน --</option>
                 <option value="งานเวชระเบียน/ตรวจสอบสิทธิ์">งานเวชระเบียน/ตรวจสอบสิทธิ์</option>
-                <option value="งาน รับและจำหน่าย ผู้ป่วย">งาน รับและจำหน่าย ผู้ป่วย</option>
+                <option value="Admit/Discharge/Refer ผู้ป่วย">Admit/Discharge/Refer ผู้ป่วย</option>
                 <option value="งานเรียกเก็บ">งานเรียกเก็บ</option>
-                <option value="งานการเงิน/รับชำระเงิน">งานการเงิน/รับชำระเงิน</option>
+                <option value="ชำระเงิน 39-40">ชำระเงิน 39-40</option>
                 <option value="งานประกันสุขภาพ">งานประกันสุขภาพ</option>
                 <option value="แพทย์ / องค์กรแพทย์">แพทย์ / องค์กรแพทย์</option>
                 <option value="แผนกผู้ป่วยนอก (OPD)">แผนกผู้ป่วยนอก (OPD)</option>
@@ -698,7 +727,7 @@
     };
 
     // =========================================================================
-    // 3. ตัวแปรสถานะของระบบ
+    // 3. ตัวแปรสถานะของระบบและออบเจกต์กราฟ
     // =========================================================================
     let records = [];
     let catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
@@ -706,6 +735,12 @@
     let currentUser = '';
     let isAdmin = false;
     let activeTab = 'dashboard';
+    let barChartInstance = null;
+    let pieChartInstance = null;
+
+    if (typeof ChartDataLabels !== 'undefined') {
+      Chart.register(ChartDataLabels);
+    }
 
     // =========================================================================
     // 4. ฟังก์ชันจัดการวันที่และตัวช่วยทั่วไป
@@ -761,7 +796,7 @@
     }
 
     // =========================================================================
-    // 5. จัดการหน้าต้อนรับและการเลือกแผนก (รีเฟรชแล้วเริ่มเป็นค่าว่างเสมอ)
+    // 5. จัดการหน้าต้อนรับและการเลือกแผนก
     // =========================================================================
     function toggleCustomWelcomeDept() {
       const isOther = document.getElementById('welcomeDeptSelect').value === '__OTHER__';
@@ -812,7 +847,7 @@
     }
 
     // =========================================================================
-    // 6. การเชื่อมต่อ Google Apps Script API (ใช้คำสั่งตรงตามไฟล์ รหัส.gs)
+    // 6. การเชื่อมต่อ Google Apps Script API
     // =========================================================================
     async function callServer(action, payload = {}) {
       const bodyObj = {
@@ -909,7 +944,6 @@
       const recorderName = document.getElementById('fRecorder').value.trim() || currentUser || 'ไม่ระบุ';
       const stVal = document.getElementById('fStatus').value;
 
-      // โครงสร้างคอลัมน์ตรงตาม REC_HEAD ใน รหัส.gs
       const newRec = {
         id: 'REC-' + Date.now(),
         date: document.getElementById('fDate').value || todayStr(),
@@ -953,7 +987,7 @@
     }
 
     // =========================================================================
-    // 8. ตัวกรองและการแสดงผล (Dashboard / Logs / Report / Catalog / Audit)
+    // 8. ตัวกรองและการแสดงผล (Charts + Dashboard / Logs / Report / Catalog / Audit)
     // =========================================================================
     function resetFilters() {
       document.getElementById('selMonth').value = 'ALL';
@@ -988,6 +1022,141 @@
       if (activeTab === 'catalog') renderCatalog();
     }
 
+    function renderCharts(list) {
+      if (typeof Chart === 'undefined') return;
+
+      // 1. กราฟแท่ง: จำนวนเคสแยกตาม 9 สิทธิ์
+      const barLabels = SCHEMES.map(s => s.short);
+      const barCounts = SCHEMES.map(s => list.filter(r => r.schemeId === s.id).length);
+      const barAmounts = SCHEMES.map(s => list.filter(r => r.schemeId === s.id).reduce((sum, r) => sum + (Number(r.amount) || 0), 0));
+      const barColors = SCHEMES.map(s => s.color);
+
+      const ctxBar = document.getElementById('chartSchemeBar');
+      if (ctxBar) {
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels: barLabels,
+            datasets: [{
+              label: 'จำนวนเคส',
+              data: barCounts,
+              backgroundColor: barColors,
+              borderRadius: 6,
+              maxBarThickness: 38
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const idx = ctx.dataIndex;
+                    return ` ${ctx.parsed.y} เคส (มูลค่า ${money(barAmounts[idx])} บาท)`;
+                  }
+                }
+              },
+              datalabels: {
+                anchor: 'end',
+                align: 'top',
+                color: '#0f172a',
+                font: { weight: 'bold', size: 12, family: 'Sarabun' },
+                formatter: (v) => v > 0 ? `${v}` : ''
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Sarabun', size: 11.5, weight: '600' }, color: '#334155' }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, precision: 0, font: { family: 'Sarabun' }, color: '#64748b' },
+                grid: { color: '#f1f5f9' }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. กราฟวงกลม %: สัดส่วนกลุ่มต้นเหตุปัญหา
+      const causeMap = {};
+      list.forEach(r => {
+        const k = r.causeType || 'ไม่ระบุต้นเหตุ';
+        causeMap[k] = (causeMap[k] || 0) + 1;
+      });
+      const causeEntries = Object.entries(causeMap).sort((a, b) => b[1] - a[1]);
+      const pieTotal = causeEntries.reduce((sum, e) => sum + e[1], 0);
+      const piePalette = ['#0284c7', '#7c3aed', '#ea580c', '#059669', '#d97706', '#dc2626', '#475569'];
+
+      const pieLabels = causeEntries.length
+        ? causeEntries.map(([k, v]) => {
+            const pct = pieTotal ? Math.round((v / pieTotal) * 100) : 0;
+            const shortName = k.length > 26 ? k.slice(0, 26) + '…' : k;
+            return `${shortName} (${pct}%)`;
+          })
+        : ['ยังไม่มีข้อมูล (0%)'];
+      const pieValues = causeEntries.length ? causeEntries.map(e => e[1]) : [1];
+      const pieColors = causeEntries.length ? causeEntries.map((_, i) => piePalette[i % piePalette.length]) : ['#e2e8f0'];
+
+      const ctxPie = document.getElementById('chartCausePie');
+      if (ctxPie) {
+        if (pieChartInstance) pieChartInstance.destroy();
+        pieChartInstance = new Chart(ctxPie, {
+          type: 'doughnut',
+          data: {
+            labels: pieLabels,
+            datasets: [{
+              data: pieValues,
+              backgroundColor: pieColors,
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '52%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 12,
+                  padding: 10,
+                  font: { family: 'Sarabun', size: 11.5, weight: '600' },
+                  color: '#334155'
+                }
+              },
+              tooltip: {
+                enabled: causeEntries.length > 0,
+                callbacks: {
+                  label: (ctx) => {
+                    const fullLabel = causeEntries[ctx.dataIndex]?.[0] || '';
+                    const val = ctx.parsed;
+                    const pct = pieTotal ? ((val / pieTotal) * 100).toFixed(1) : 0;
+                    return ` ${fullLabel}: ${val} เคส (${pct}%)`;
+                  }
+                }
+              },
+              datalabels: {
+                color: '#ffffff',
+                font: { weight: 'bold', size: 12, family: 'Sarabun' },
+                formatter: (val) => {
+                  if (!causeEntries.length || !pieTotal) return '';
+                  const pct = Math.round((val / pieTotal) * 100);
+                  return pct >= 6 ? `${pct}%` : '';
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
     function renderDashboard() {
       const list = getFilteredRecords();
       const total = list.length;
@@ -1001,21 +1170,27 @@
       document.getElementById('kpiRate').textContent = `${rate}% (${done} เคส)`;
       document.getElementById('kpiPending').textContent = `${pending} เคส`;
 
-      const maxCount = Math.max(1, ...SCHEMES.map(s => list.filter(r => r.schemeId === s.id).length));
-      document.getElementById('dashByScheme').innerHTML = SCHEMES.map(s => {
+      renderCharts(list);
+
+      // แถบเปรียบเทียบมูลค่าผลกระทบ 9 สิทธิ์
+      const schemeTotals = SCHEMES.map(s => {
         const sub = list.filter(r => r.schemeId === s.id);
-        const sumAmt = sub.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-        const pct = Math.round((sub.length / maxCount) * 100);
+        return { ...s, count: sub.length, sumAmt: sub.reduce((a, b) => a + (Number(b.amount) || 0), 0) };
+      });
+      const maxAmt = Math.max(1, ...schemeTotals.map(s => s.sumAmt));
+      document.getElementById('dashByScheme').innerHTML = schemeTotals.map(s => {
+        const pct = s.sumAmt > 0 ? Math.max(4, Math.round((s.sumAmt / maxAmt) * 100)) : 0;
         return `
           <div class="bar-item">
             <div class="bar-head">
               <span>${s.name}</span>
-              <span style="color:#475569;">${sub.length} เคส • ${money(sumAmt)} บาท</span>
+              <span style="color:#475569;">${money(s.sumAmt)} บาท (${s.count} เคส)</span>
             </div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${s.color};"></div></div>
           </div>`;
       }).join('');
 
+      // Top 5 ปัญหาที่พบบ่อย
       const mapIssue = {};
       list.forEach(r => {
         const k = r.issue || 'ไม่ระบุ';
@@ -1230,6 +1405,7 @@
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
       document.getElementById('globalFilterBar').classList.toggle('hidden', !['dashboard', 'logs', 'report'].includes(tab));
+      if (tab === 'dashboard') renderDashboard();
       if (tab === 'report') renderReport();
       if (tab === 'catalog') renderCatalog();
       if (tab === 'audit') loadAuditFromServer();
