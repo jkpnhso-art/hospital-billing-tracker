@@ -816,7 +816,426 @@
         body: JSON.stringify({ action, key: ACCESS_KEY, ...payload })
       });
       const data = await res.json();
-      if (!data.ok) throw
-        </script>
+      if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
+      return data;
+    }
+
+    async function loadData() {
+      const banner = document.getElementById('statusBanner');
+      const stText = document.getElementById('statusText');
+      banner.className = 'status-bar status-wait';
+      stText.textContent = '⏳ กำลังดึงข้อมูลล่าสุดจาก Google Sheets...';
+
+      try {
+        const data = await callServer('getAll');
+        records = Array.isArray(data.records) ? data.records : [];
+        catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+        if (data.catalog && typeof data.catalog === 'object') {
+          Object.keys(data.catalog).forEach(k => {
+            if (!catalog[k]) catalog[k] = [];
+            data.catalog[k].forEach(item => {
+              if (item && !catalog[k].includes(item)) catalog[k].push(item);
+            });
+          });
+        }
+        banner.className = 'status-bar status-ok';
+        stText.textContent = `● เชื่อมต่อฐานข้อมูล Google Sheets เรียบร้อยแล้ว (ข้อมูลทั้งหมด ${records.length} รายการ)`;
+        renderAll();
+      } catch (err) {
+        banner.className = 'status-bar status-err';
+        stText.textContent = `⚠️ เชื่อมต่อไม่สำเร็จ: ${err.message}`;
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 7. การจัดการฟอร์มบันทึกปัญหาและ Dropdown หัวข้อปัญหา
+    // =========================================================================
+    function initSelects() {
+      const schemeOptions = SCHEMES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('selScheme').innerHTML = `<option value="ALL">ทุกสิทธิ์การรักษา (${SCHEMES.length} สิทธิ์)</option>` + schemeOptions;
+      document.getElementById('fScheme').innerHTML = schemeOptions;
+      document.getElementById('catScheme').innerHTML = schemeOptions;
+      document.getElementById('fDate').value = todayStr();
+      updateIssueDatalist();
+    }
+
+    function updateIssueDatalist() {
+      const sc = document.getElementById('fScheme').value;
+      const list = catalog[sc] || [];
+      const sel = document.getElementById('fIssueSelect');
+      if (sel) {
+        sel.innerHTML = `<option value="">-- คลิกเลือกรายการปัญหา (${list.length} หัวข้อ) --</option>` +
+          list.map(i => `<option value="${i.replace(/"/g, '&quot;')}">${i}</option>`).join('');
+      }
+      const hint = document.getElementById('issueCountHint');
+      if (hint) hint.textContent = `(มีหัวข้อแนะนำ ${list.length} รายการ)`;
+    }
+
+    function pickIssueFromSelect() {
+      const val = document.getElementById('fIssueSelect').value;
+      if (val) document.getElementById('fIssue').value = val;
+    }
+
+    function clearIssueInput() {
+      document.getElementById('fIssue').value = '';
+      document.getElementById('fIssueSelect').value = '';
+      document.getElementById('fIssue').focus();
+    }
+
+    async function submitRecord(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      const schemeId = document.getElementById('fScheme').value;
+      const issueText = document.getElementById('fIssue').value.trim();
+      const saveCat = document.getElementById('fSaveToCatalog').checked;
+
+      const newRec = {
+        id: 'REC-' + Date.now(),
+        date: document.getElementById('fDate').value || todayStr(),
+        schemeId: schemeId,
+        issue: issueText,
+        channel: document.getElementById('fChannel').value,
+        hn: document.getElementById('fHn').value.trim(),
+        amount: Number(document.getElementById('fAmount').value) || 0,
+        cause: document.getElementById('fCause').value,
+        dept: document.getElementById('fDept').value,
+        status: document.getElementById('fStatus').value,
+        note: document.getElementById('fNote').value.trim(),
+        recorder: document.getElementById('fRecorder').value.trim() || currentUser || 'ไม่ระบุ'
+      };
+
+      try {
+        await callServer('add', { record: newRec, saveToCatalog: saveCat });
+        if (saveCat && issueText && !(catalog[schemeId] || []).includes(issueText)) {
+          if (!catalog[schemeId]) catalog[schemeId] = [];
+          catalog[schemeId].push(issueText);
+        }
+        document.getElementById('fIssue').value = '';
+        document.getElementById('fIssueSelect').value = '';
+        document.getElementById('fHn').value = '';
+        document.getElementById('fAmount').value = '0';
+        document.getElementById('fNote').value = '';
+        alert('✅ บันทึกข้อมูลเข้า Google Sheets เรียบร้อยแล้ว');
+        await loadData();
+        switchTab('logs');
+      } catch (err) {
+        alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save (บันทึกข้อมูล)';
+      }
+    }
+
+    // =========================================================================
+    // 8. ตัวกรองและการแสดงผล (Dashboard / Logs / Report / Catalog / Audit)
+    // =========================================================================
+    function resetFilters() {
+      document.getElementById('selMonth').value = 'ALL';
+      document.getElementById('selScheme').value = 'ALL';
+      if (document.getElementById('txtSearch')) document.getElementById('txtSearch').value = '';
+      if (document.getElementById('selStatus')) document.getElementById('selStatus').value = 'ALL';
+      renderAll();
+    }
+
+    function getFilteredRecords() {
+      const m = document.getElementById('selMonth').value;
+      const sc = document.getElementById('selScheme').value;
+      return records.filter(r => {
+        const nd = normalizeDateStr(r.date);
+        return (m === 'ALL' || nd.startsWith(m)) && (sc === 'ALL' || r.schemeId === sc);
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('tabCount').textContent = records.length;
+      const curM = todayStr().slice(0, 7);
+      const months = Array.from(new Set([curM, ...records.map(r => normalizeDateStr(r.date).slice(0, 7)).filter(x => /^\d{4}-\d{2}$/.test(x))])).sort().reverse();
+      const selM = document.getElementById('selMonth');
+      const prevVal = selM.value || 'ALL';
+      selM.innerHTML = `<option value="ALL">ทุกเดือนทั้งหมด</option>` + months.map(m => `<option value="${m}">ประจำเดือน ${formatThaiMonth(m)}</option>`).join('');
+      selM.value = months.includes(prevVal) || prevVal === 'ALL' ? prevVal : 'ALL';
+
+      updateIssueDatalist();
+      renderDashboard();
+      renderLogs();
+      if (activeTab === 'report') renderReport();
+      if (activeTab === 'catalog') renderCatalog();
+      if (activeTab === 'audit') renderAudit();
+    }
+
+    function renderDashboard() {
+      const list = getFilteredRecords();
+      const total = list.length;
+      const amount = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const done = list.filter(r => r.status === 'แก้ไขสำเร็จ').length;
+      const pending = list.filter(r => r.status === 'รอตรวจสอบ' || r.status === 'กำลังดำเนินการ').length;
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('kpiTotal').textContent = `${total} เคส`;
+      document.getElementById('kpiAmount').textContent = `${money(amount)} บาท`;
+      document.getElementById('kpiRate').textContent = `${rate}% (${done} เคส)`;
+      document.getElementById('kpiPending').textContent = `${pending} เคส`;
+
+      const maxCount = Math.max(1, ...SCHEMES.map(s => list.filter(r => r.schemeId === s.id).length));
+      document.getElementById('dashByScheme').innerHTML = SCHEMES.map(s => {
+        const sub = list.filter(r => r.schemeId === s.id);
+        const sumAmt = sub.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const pct = Math.round((sub.length / maxCount) * 100);
+        return `
+          <div class="bar-item">
+            <div class="bar-head">
+              <span>${s.name}</span>
+              <span style="color:#475569;">${sub.length} เคส • ${money(sumAmt)} บาท</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${s.color};"></div></div>
+          </div>`;
+      }).join('');
+
+      const mapIssue = {};
+      list.forEach(r => {
+        const k = r.issue || 'ไม่ระบุ';
+        if (!mapIssue[k]) mapIssue[k] = { count: 0, amt: 0 };
+        mapIssue[k].count++;
+        mapIssue[k].amt += Number(r.amount) || 0;
+      });
+      const top5 = Object.entries(mapIssue).sort((a, b) => b[1].count - a[1].count).slice(0, 5);
+      document.getElementById('dashTopIssues').innerHTML = top5.length === 0
+        ? `<div style="text-align:center;color:#94a3b8;padding:40px 0;">ยังไม่มีข้อมูลในรอบที่เลือก</div>`
+        : top5.map(([name, info], idx) => `
+          <div style="padding:10px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:10px;">
+            <div><strong>${idx + 1}.</strong> ${name}</div>
+            <div style="white-space:nowrap;font-weight:700;color:#0284c7;">${info.count} เคส (${money(info.amt)} บ.)</div>
+          </div>`).join('');
+    }
+
+    function statusBadge(st) {
+      if (st === 'แก้ไขสำเร็จ') return `<span class="badge st-done">${st}</span>`;
+      if (st === 'กำลังดำเนินการ') return `<span class="badge st-proc">${st}</span>`;
+      if (st === 'ยกเลิก/ไม่เข้าเกณฑ์') return `<span class="badge st-canc">${st}</span>`;
+      return `<span class="badge st-wait">${st || 'รอตรวจสอบ'}</span>`;
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById('txtSearch')?.value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('selStatus')?.value || 'ALL';
+      const list = getFilteredRecords().filter(r => {
+        const scName = getSchemeObj(r.schemeId).name.toLowerCase();
+        const matchQ = !q || [r.issue, r.hn, r.recorder, r.dept, r.note, scName].some(v => String(v || '').toLowerCase().includes(q));
+        const matchSt = stFilter === 'ALL' || r.status === stFilter;
+        return matchQ && matchSt;
+      });
+
+      const tbody = document.getElementById('logsTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:30px;">ไม่พบรายการข้อมูลตามเงื่อนไขที่กรอง ${records.length > 0 ? `<br><button class="btn-blue" style="margin-top:8px;" onclick="resetFilters()">แสดงข้อมูลทั้งหมด (${records.length} รายการ)</button>` : ''}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        const sc = getSchemeObj(r.schemeId);
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700;">${formatThaiDate(r.date)}</div>
+              <div style="font-size:12px;color:#64748b;">HN: ${r.hn || '-'}</div>
+            </td>
+            <td><span class="badge" style="background:${sc.color}18;color:${sc.color};">${sc.short}</span></td>
+            <td>
+              <div style="font-weight:600;">${r.issue}</div>
+              <div style="font-size:12px;color:#64748b;margin-top:2px;">
+                ช่องทาง: ${r.channel || '-'} | หน่วยงาน: ${r.dept || '-'} | ผู้แจ้ง: ${r.recorder || '-'}
+                ${r.note ? `<br>หมายเหตุ: ${r.note}` : ''}
+              </div>
+            </td>
+            <td style="text-align:right;font-weight:700;">${money(r.amount)}</td>
+            <td>${statusBadge(r.status)}</td>
+            <td>
+              <select onchange="changeRecordStatus('${r.id}', this.value)" style="padding:4px 6px;font-size:12px;">
+                <option value="รอตรวจสอบ" ${r.status==='รอตรวจสอบ'?'selected':''}>รอตรวจสอบ</option>
+                <option value="กำลังดำเนินการ" ${r.status==='กำลังดำเนินการ'?'selected':''}>กำลังดำเนินการ</option>
+                <option value="แก้ไขสำเร็จ" ${r.status==='แก้ไขสำเร็จ'?'selected':''}>แก้ไขสำเร็จ</option>
+                <option value="ยกเลิก/ไม่เข้าเกณฑ์" ${r.status==='ยกเลิก/ไม่เข้าเกณฑ์'?'selected':''}>ยกเลิก/ไม่เข้าเกณฑ์</option>
+              </select>
+              ${isAdmin ? `<button class="btn-red btn-sm" style="margin-top:4px;width:100%;justify-content:center;" onclick="deleteRecord('${r.id}')">ลบรายการ</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function changeRecordStatus(id, newStatus) {
+      try {
+        await callServer('updateStatus', { id, status: newStatus, updater: currentUser || 'ผู้ใช้งาน' });
+        const target = records.find(r => r.id === id);
+        if (target) target.status = newStatus;
+        renderAll();
+      } catch (err) {
+        alert('อัปเดตสถานะไม่สำเร็จ: ' + err.message);
+        loadData();
+      }
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm('ยืนยันการลบรายการนี้ใช่หรือไม่?')) return;
+      try {
+        await callServer('delete', { id });
+        records = records.filter(r => r.id !== id);
+        renderAll();
+      } catch (err) {
+        alert('ลบไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    function renderReport() {
+      const mVal = document.getElementById('selMonth').value;
+      const scVal = document.getElementById('selScheme').value;
+      const scName = scVal === 'ALL' ? `ทุกสิทธิ์การรักษา (${SCHEMES.length} สิทธิ์)` : getSchemeObj(scVal).name;
+      const mLabel = mVal === 'ALL' ? 'ทุกรอบเดือนทั้งหมด' : `ประจำเดือน ${formatThaiMonth(mVal)}`;
+
+      document.getElementById('repTitle').textContent = `รายงานสรุปปัญหาการเรียกเก็บค่ารักษาพยาบาล — ${mLabel}`;
+      document.getElementById('repSub').textContent = `ขอบเขตสิทธิ์: ${scName} | วันที่ออกรายงาน: ${formatThaiDate(todayStr())}`;
+      document.getElementById('repSignDept').textContent = currentUser || '............................................';
+      document.getElementById('repPrintDate').textContent = `วันที่ ${formatThaiDate(todayStr())}`;
+
+      const list = getFilteredRecords();
+      const total = list.length;
+      const amount = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const done = list.filter(r => r.status === 'แก้ไขสำเร็จ').length;
+      const pending = list.filter(r => r.status === 'รอตรวจสอบ' || r.status === 'กำลังดำเนินการ').length;
+
+      document.getElementById('repKpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">จำนวนปัญหาทั้งหมด</div><div class="kpi-val">${total} เคส</div></div>
+        <div class="kpi-card"><div class="kpi-label">มูลค่าผลกระทบรวม</div><div class="kpi-val" style="color:#e11d48;">${money(amount)} บาท</div></div>
+        <div class="kpi-card"><div class="kpi-label">แก้ไขสำเร็จ</div><div class="kpi-val" style="color:#059669;">${done} เคส</div></div>
+        <div class="kpi-card"><div class="kpi-label">รอดำเนินการ/คงค้าง</div><div class="kpi-val" style="color:#d97706;">${pending} เคส</div></div>
+      `;
+
+      document.getElementById('repByScheme').innerHTML = SCHEMES.map(s => {
+        const sub = list.filter(r => r.schemeId === s.id);
+        const amt = sub.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e2e8f0;"><span>${s.name}</span><strong>${sub.length} เคส (${money(amt)} บ.)</strong></div>`;
+      }).join('');
+
+      const groupBy = (key) => {
+        const map = {};
+        list.forEach(r => { const k = r[key] || 'ไม่ระบุ'; map[k] = (map[k] || 0) + 1; });
+        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        return entries.length ? entries.map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e2e8f0;"><span>${k}</span><strong>${v} เคส</strong></div>`).join('') : '<div style="color:#94a3b8;">ไม่มีข้อมูล</div>';
+      };
+
+      document.getElementById('repByCause').innerHTML = groupBy('cause');
+      document.getElementById('repByDept').innerHTML = groupBy('dept');
+      document.getElementById('repByRecorder').innerHTML = groupBy('recorder');
+
+      document.getElementById('repTableBody').innerHTML = list.length === 0
+        ? `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">ไม่มีรายการในรอบรายงานนี้</td></tr>`
+        : list.map(r => `
+          <tr>
+            <td>${formatThaiDate(r.date)}</td>
+            <td><strong>${getSchemeObj(r.schemeId).short}</strong><br><span style="color:#64748b;font-size:12px;">HN: ${r.hn || '-'}</span></td>
+            <td>${r.issue}${r.note ? `<br><span style="color:#64748b;font-size:12px;">หมายเหตุ: ${r.note}</span>` : ''}</td>
+            <td style="text-align:right;">${money(r.amount)}</td>
+            <td>${r.status}</td>
+          </tr>`).join('');
+    }
+
+    function renderCatalog() {
+      const sc = document.getElementById('catScheme').value;
+      const list = catalog[sc] || [];
+      document.getElementById('catalogList').innerHTML = list.map((item, idx) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;background:#f8fafc;">
+          <span><strong>${idx + 1}.</strong> ${item}</span>
+          ${isAdmin ? `<button class="btn-red btn-sm" onclick="removeCatalogItem('${sc}', ${idx})">ลบ</button>` : ''}
+        </div>`).join('');
+    }
+
+    async function addCatalogItem() {
+      const sc = document.getElementById('catScheme').value;
+      const txt = document.getElementById('newCatText').value.trim();
+      if (!txt) return;
+      if (!catalog[sc]) catalog[sc] = [];
+      if (!catalog[sc].includes(txt)) catalog[sc].push(txt);
+      document.getElementById('newCatText').value = '';
+      renderCatalog();
+      updateIssueDatalist();
+      try {
+        await callServer('addCatalog', { schemeId: sc, text: txt });
+      } catch (e) { }
+    }
+
+    function removeCatalogItem(sc, idx) {
+      if (!confirm('ลบหัวข้อปัญหานี้ออกจากรายการแนะนำ?')) return;
+      catalog[sc].splice(idx, 1);
+      renderCatalog();
+      updateIssueDatalist();
+    }
+
+    function renderAudit() {
+      document.getElementById('auditList').innerHTML = records.length === 0
+        ? `<div style="color:#94a3b8;text-align:center;padding:24px;">ยังไม่มีประวัติการบันทึกข้อมูล</div>`
+        : records.slice(0, 30).map(r => `
+          <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;">
+            <strong>${formatThaiDate(r.date)}</strong> • [${getSchemeObj(r.schemeId).short}] ${r.issue}
+            <span style="color:#64748b;">(โดย: ${r.recorder || '-'} | สถานะปัจจุบัน: ${r.status})</span>
+          </div>`).join('');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['dashboard', 'add', 'logs', 'report', 'catalog', 'audit'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.getElementById('globalFilterBar').classList.toggle('hidden', !['dashboard', 'logs', 'report'].includes(tab));
+      if (tab === 'report') renderReport();
+      if (tab === 'catalog') renderCatalog();
+      if (tab === 'audit') renderAudit();
+    }
+
+    function copySummary() {
+      const list = getFilteredRecords();
+      const total = list.length;
+      const amt = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const done = list.filter(r => r.status === 'แก้ไขสำเร็จ').length;
+      const text = `สรุปรายงานปัญหาการเรียกเก็บค่ารักษาพยาบาล รพ.ค่ายจักรพงษ์\n- จำนวนปัญหาทั้งหมด: ${total} เคส\n- มูลค่าผลกระทบรวม: ${money(amt)} บาท\n- แก้ไขสำเร็จแล้ว: ${done} เคส`;
+      navigator.clipboard.writeText(text).then(() => alert('คัดลอกข้อความสรุปเรียบร้อยแล้ว'));
+    }
+
+    function exportCSV() {
+      const list = getFilteredRecords();
+      const headers = ['วันที่', 'สิทธิ์การรักษา', 'HN', 'ปัญหาที่พบ', 'ช่องทาง', 'ต้นเหตุ', 'หน่วยงานที่เกี่ยวข้อง', 'มูลค่า(บาท)', 'สถานะ', 'ผู้รายงาน', 'หมายเหตุ'];
+      const rows = list.map(r => [
+        formatThaiDate(r.date),
+        getSchemeObj(r.schemeId).name,
+        r.hn || '',
+        r.issue || '',
+        r.channel || '',
+        r.cause || '',
+        r.dept || '',
+        Number(r.amount) || 0,
+        r.status || '',
+        r.recorder || '',
+        r.note || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `รายงานปัญหาการเรียกเก็บ_${todayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSelects();
+      updateTopBar();
+      loadData();
+    });
+  </script>
 </body>
 </html>
