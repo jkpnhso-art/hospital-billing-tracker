@@ -835,8 +835,8 @@
         renderCatalog();
         return;
       }
-      const pwd = prompt('กรอกรหัสผ่านโหมด Admin (2569):');
-      if (pwd === ADMIN_PIN_VALUE || pwd === ACCESS_KEY) {
+      const pwd = prompt('กรอกรหัสผ่านโหมด Admin:');
+      if (pwd === ADMIN_PIN_VALUE) {
         isAdmin = true;
         updateTopBar();
         renderLogs();
