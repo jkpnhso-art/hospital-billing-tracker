@@ -1,534 +1,813 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #f1f5f9; color: #1e293b; font-family: "Sarabun", system-ui, -apple-system, sans-serif; font-size: 14px; }
-  header { background: #0f172a; color: #fff; padding: 16px 20px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-  .wrap { max-width: 1200px; margin: 0 auto; }
-  .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; }
-  h1 { margin: 0; font-size: 20px; }
-  .sub { margin: 4px 0 0; color: #cbd5e1; font-size: 13px; }
-  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-family: inherit; font-weight: 600; transition: opacity .15s, transform .1s; }
-  button:hover { opacity: .92; }
-  button:active { transform: scale(0.99); }
-  .btn-dark { background: #1e293b; color: #7dd3fc; border-color: #334155; }
-  .btn-admin { background: #1e293b; color: #cbd5e1; border-color: #334155; }
-  .btn-admin.on { background: #d97706; color: #fff; border-color: #fbbf24; }
-  .btn-green { background: #059669; color: #fff; }
-  .btn-blue { background: #0284c7; color: #fff; }
-  .btn-purple { background: #6d28d9; color: #fff; }
-  .btn-gray { background: #e2e8f0; color: #334155; }
-  .btn-red { background: #fee2e2; color: #b91c1c; border-color: #fecaca; padding: 4px 8px; font-size: 12px; }
-  .tabs { display: flex; gap: 4px; overflow-x: auto; border-top: 1px solid #1e293b; padding-top: 8px; }
-  .tab { background: transparent; color: #cbd5e1; border-radius: 8px 8px 0 0; padding: 10px 16px; }
-  .tab.active { background: #f1f5f9; color: #0f172a; }
-  main { padding: 20px; }
-  .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
-  .b-load { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-  .b-ok { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-  .b-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .kpi-num { font-size: 28px; font-weight: 700; margin-top: 6px; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-  @media (max-width: 768px) { .row2, .row3 { grid-template-columns: 1fr; } }
-  label { display: block; font-weight: 600; margin-bottom: 5px; color: #334155; }
-  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
-  .fg { margin-bottom: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-  th { background: #f8fafc; color: #334155; font-weight: 700; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
-  .bar-fill { height: 100%; background: #0284c7; border-radius: 999px; }
-  .filter-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .filter-bar select, .filter-bar input { width: auto; min-width: 180px; }
-  .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: center; overflow-y: auto; padding: 20px; z-index: 50; }
-  .modal-box { background: #fff; border-radius: 14px; max-width: 680px; width: 100%; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0,0,0,.25); }
-  .welcome-box { background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%); color: #fff; border: 1px solid #334155; border-radius: 18px; max-width: 500px; width: 100%; padding: 32px 28px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,.5); }
-  .dev-tag { display: inline-block; background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; margin: 14px 0 20px; letter-spacing: 0.3px; }
-  .hidden { display: none !important; }
-  pre { background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล | รพ.ค่ายจักรพงษ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --purple: #7c3aed;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+    .hidden { display: none !important; }
 
-  .print-only { display: none; }
-  @media print {
-    @page { size: A4 portrait; margin: 12mm; }
-    body { background: #fff !important; color: #000 !important; font-size: 12px; }
-    header, .no-print, #syncBanner, #filterCard, .modal { display: none !important; }
-    .print-only { display: block !important; }
-    main { padding: 0 !important; max-width: 100% !important; }
-    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; padding: 12px; margin-bottom: 12px; }
-    .grid4 { grid-template-columns: repeat(4, 1fr) !important; gap: 8px; margin-bottom: 12px; }
-    .kpi-num { font-size: 18px !important; }
-    .row2 { grid-template-columns: 1fr 1fr !important; gap: 10px; }
-    table { font-size: 11px; }
-    th, td { padding: 6px 8px; border: 1px solid #cbd5e1; }
-    .badge { border: 1px solid #94a3b8; color: #000 !important; background: #f8fafc !important; }
-  }
-</style>
+    /* Top Header */
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+    .brand-title { font-size: 20px; font-weight: 700; margin: 0; color: #fff; }
+    .brand-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
+    .brand-credit { color: #38bdf8; font-weight: 600; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Tabs */
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .nav-tab {
+      background: transparent;
+      color: #cbd5e1;
+      border-radius: 8px 8px 0 0;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.08); color: #fff; transform: none; }
+    .nav-tab.active { background: var(--bg); color: var(--navy); }
+
+    /* Container & Cards */
+    .container { max-width: 1280px; margin: 18px auto 40px; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Status Banner */
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-wait { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .status-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Form Controls */
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #334155; font-size: 13px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Grids */
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 900px) {
+      .grid4 { grid-template-columns: repeat(2, 1fr); }
+      .row2, .row3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .grid4 { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 700; }
+
+    /* Progress Bars */
+    .bar-item { margin-bottom: 11px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    td { padding: 10px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-wait { background: #fef3c7; color: #92400e; }
+    .st-proc { background: #dbeafe; color: #1e40af; }
+    .st-done { background: #dcfce7; color: #166534; }
+    .st-canc { background: #f1f5f9; color: #475569; }
+
+    /* Welcome Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #111827;
+      color: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+      border: 1px solid #334155;
+    }
+
+    /* Print Styles */
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; font-size: 12px; }
+      .topbar, .status-bar, .no-print, .modal-backdrop { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 12px; margin-bottom: 10px; break-inside: avoid; }
+      .print-only { display: block !important; }
+      #view-dashboard, #view-add, #view-logs, #view-catalog, #view-audit { display: none !important; }
+      #view-report { display: block !important; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- WELCOME SPLASH SCREEN -->
-<div id="welcomeModal" class="modal no-print">
-  <div class="welcome-box">
-    <div style="font-size:38px;margin-bottom:8px;">🏥</div>
-    <h2 style="margin:0;font-size:21px;line-height:1.4;color:#f8fafc;">ระบบตรวจจับและวิเคราะห์ปัญหา<br>การเรียกเก็บค่ารักษาพยาบาล</h2>
-    <div style="color:#94a3b8;font-size:13px;margin-top:6px;">ครอบคลุม 9 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ</div>
-    <div class="dev-tag">✨ ออกแบบและพัฒนาโดย จ่าUC ✨</div>
-    <div style="text-align:left;margin-bottom:18px;">
-      <label style="color:#cbd5e1;font-size:13px;margin-bottom:6px;">แผนก/ส่วนที่รายงาน</label>
-      <input type="text" id="welcomeDeptInput" list="welcomeDeptList" placeholder="คลิกเลือกหรือพิมพ์ชื่อแผนก/ส่วนที่รายงาน..." style="background:#0f172a;color:#fff;border-color:#475569;padding:10px 12px;" autocomplete="off">
-     <datalist id="welcomeDeptList">
-        <option value="งานเวชระเบียน/ตรวจสอบสิทธิ์">
-        <option value="Admit/Discharge/Refer">
-        <option value="ศูนย์เก็บเงินรายได้ (งานเรียกเก็บ)">
-        <option value="ชำระเงินสด (39-40)">
-        <option value="แผนกผู้ป่วยนอก (OPD)">
-        <option value="แผนกผู้ป่วยใน (IPD)">
-        <option value="อุบัติเหตุ/ฉุกเฉิน">
-        <option value="ICU">
-        <option value="ห้องยา">
-        <option value="X-ray">
-        <option value="CT computer">
-        <option value="กายภาพบำบัด">
-      </datalist>
-    </div>
-    <button type="button" class="btn-blue" onclick="enterSystem()" style="width:100%;padding:12px;font-size:15px;border-radius:10px;background:linear-gradient(90deg,#0284c7,#0ea5e9);">เข้าสู่ระบบใช้งาน</button>
-  </div>
-</div>
-
-<header class="no-print">
-  <div class="wrap">
-    <div class="top-row">
-      <div>
-        <h1>ระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล</h1>
-        <div class="sub">ครอบคลุม 9 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ & งานประกันสุขภาพ · <span style="color:#7dd3fc;">ออกแบบและพัฒนาโดย จ่าUC</span></div>
+  <!-- MODAL: เลือกแผนก/ส่วนที่รายงาน -->
+  <div id="welcomeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-size:38px;margin-bottom:6px;">🏥</div>
+        <h2 style="margin:0;font-size:20px;line-height:1.35;">ระบบตรวจจับและวิเคราะห์ปัญหา<br>การเรียกเก็บค่ารักษาพยาบาล</h2>
+        <div style="color:#94a3b8;font-size:12.5px;margin-top:6px;">ครอบคลุม 9 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ &amp; งานประกันสุขภาพ</div>
+        <div style="display:inline-block;margin-top:10px;padding:5px 14px;border-radius:99px;background:rgba(2,132,199,0.18);border:1px solid #0284c7;color:#38bdf8;font-size:12.5px;font-weight:700;">
+          ✨ ออกแบบและพัฒนาโดย จ่าUC ✨
+        </div>
       </div>
-      <div class="btns">
-        <button class="btn-dark" id="btnUser" onclick="changeUser()">แผนก/ส่วน: ยังไม่ระบุ</button>
-        <button class="btn-admin" id="btnAdmin" onclick="toggleAdmin()">โหมด Admin</button>
-        <button class="btn-purple" onclick="printCurrentReport()">🖨️ พิมพ์รายงาน</button>
-        <button class="btn-green" onclick="exportCSV()">Export Excel (CSV)</button>
-      </div>
-    </div>
-    <div class="tabs">
-      <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">แดชบอร์ดผู้บริหาร</button>
-      <button class="tab" data-tab="add" onclick="switchTab('add')">+ บันทึกปัญหาใหม่</button>
-      <button class="tab" data-tab="logs" onclick="switchTab('logs')">รายการทั้งหมด & ค้นหา (<span id="tabCount">0</span>)</button>
-      <button class="tab" data-tab="report" onclick="switchTab('report')">รายงานประจำเดือน & พิมพ์</button>
-      <button class="tab" data-tab="catalog" onclick="switchTab('catalog')">จัดการหัวข้อปัญหา (Dropdown)</button>
-      <button class="tab" data-tab="audit" onclick="switchTab('audit')">ประวัติการแก้ไข</button>
-    </div>
-  </div>
-</header>
 
-<main class="wrap">
-  <div id="syncBanner" class="banner b-load no-print">กำลังเชื่อมต่อฐานข้อมูล Google Sheets...</div>
-
-  <div id="filterCard" class="card filter-bar no-print">
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-      <strong>ตัวกรองข้อมูล:</strong>
-      <select id="selMonth" onchange="renderAll()"></select>
-      <select id="selScheme" onchange="renderAll()"></select>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-purple" onclick="printCurrentReport()">🖨️ พิมพ์รายงาน</button>
-      <button class="btn-blue" onclick="switchTab('add')">+ บันทึกปัญหาใหม่</button>
-    </div>
-  </div>
-
-  <!-- TAB: DASHBOARD -->
-  <section id="view-dashboard">
-    <div class="grid4" id="kpiGrid"></div>
-    <div class="row2">
-      <div class="card">
-        <h3 style="margin-top:0">จำนวนปัญหาแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h3>
-        <div id="schemeBars"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0">Top 5 ปัญหาที่พบบ่อยที่สุด</h3>
-        <div id="topIssuesBox"></div>
-      </div>
-    </div>
-    <div class="card no-print" style="background:#0f172a;color:#fff;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="color:#7dd3fc;">ข้อความสรุปรายงานผู้บริหาร (Auto Summary)</strong>
-        <button class="btn-blue" onclick="copySummary()">คัดลอกข้อความ</button>
-      </div>
-      <pre id="summaryBox"></pre>
-    </div>
-  </section>
-
-  <!-- TAB: ADD -->
-  <section id="view-add" class="hidden no-print">
-    <div class="card" style="max-width:800px;margin:0 auto;">
-      <h2 style="margin-top:0">บันทึกปัญหาการเรียกเก็บค่ารักษาพยาบาล</h2>
-      <form onsubmit="submitAdd(event)">
-        <div class="row2">
-          <div class="fg"><label>วันที่พบปัญหา *</label><input type="date" id="fDate" required></div>
-          <div class="fg"><label>สิทธิ์การรักษา *</label><select id="fScheme" onchange="updateIssueDatalist()"></select></div>
-        </div>
-        <div class="fg">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-            <label style="margin:0;">ปัญหาที่พบ (คลิกเลือกจากรายการ หรือพิมพ์ปัญหาใหม่เองได้ทันที) *</label>
-            <span id="issueCountHint" style="font-size:12px;color:#0284c7;font-weight:600;"></span>
-          </div>
-          <input type="text" id="fIssue" list="issueList" placeholder="คลิกช่องนี้เพื่อเลือกจากรายการ หรือพิมพ์ปัญหาใหม่..." required autocomplete="off">
-          <datalist id="issueList"></datalist>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
-            <input type="checkbox" id="fSaveToCatalog" checked style="width:auto;margin:0;">
-            <label for="fSaveToCatalog" style="margin:0;font-weight:400;cursor:pointer;">หากเป็นหัวข้อปัญหาใหม่ ให้บันทึกเก็บเข้า Dropdown ของสิทธิ์นี้โดยอัตโนมัติ</label>
-          </div>
-        </div>
-        <div class="row3">
-          <div class="fg"><label>ช่องทาง / ระบบที่เกี่ยวข้อง *</label><select id="fChannel" required></select></div>
-          <div class="fg"><label>HN / เลขที่อ้างอิง (4 ตัวท้าย)</label><input type="text" id="fHn" placeholder="เช่น 0123"></div>
-          <div class="fg"><label>มูลค่าผลกระทบ (บาท)</label><input type="number" id="fAmount" min="0" placeholder="0"></div>
-        </div>
-        <div class="row2">
-          <div class="fg"><label>ประเภทต้นเหตุของปัญหา *</label><select id="fCause" required></select></div>
-          <div class="fg"><label>หน่วยงานที่เกี่ยวข้อง *</label><select id="fDept" required></select></div>
-        </div>
-        <div class="row3">
-          <div class="fg"><label>สถานะการดำเนินการ</label><select id="fStatus" onchange="toggleAddSolution()"></select></div>
-          <div class="fg" style="grid-column: span 2;"><label>รายละเอียดเพิ่มเติม / หมายเหตุ</label><input type="text" id="fNote" placeholder="ระบุรายละเอียดเพิ่มเติม"></div>
-        </div>
-        <div class="fg hidden" id="addSolBox">
-          <label>วิธีแก้ไข / เหตุผลการปิดเคส *</label>
-          <input type="text" id="fSolution" placeholder="ระบุวิธีแก้ไขหรือเหตุผลปิดเคส">
-        </div>
-        <div class="row2">
-          <div class="fg"><label>แผนก/ส่วนที่รายงาน (ผู้บันทึก) *</label><input type="text" id="fRecorder" required placeholder="ระบุแผนก/ส่วน หรือชื่อผู้รายงาน"></div>
-          <div class="fg" style="display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;">
-            <button type="button" class="btn-gray" onclick="switchTab('dashboard')">ยกเลิก</button>
-            <button type="submit" class="btn-blue">Save (บันทึกข้อมูล)</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- TAB: LOGS -->
-  <section id="view-logs" class="hidden">
-    <div class="card">
-      <div class="filter-bar no-print" style="margin-bottom:14px;">
-        <input type="text" id="txtSearch" oninput="renderLogs()" placeholder="ค้นหาปัญหา, HN, แผนก/ผู้บันทึก, สิทธิ์..." style="min-width:280px;">
-        <select id="selStatus" onchange="renderLogs()">
-          <option value="ALL">ทุกสถานะ</option>
-          <option value="รอตรวจสอบ">รอตรวจสอบ</option>
-          <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
-          <option value="แก้ไขแล้ว">แก้ไขแล้ว</option>
-          <option value="ปิดเคส/เรียกเก็บไม่ได้">ปิดเคส/เรียกเก็บไม่ได้</option>
+      <div style="margin-bottom:16px;">
+        <label style="color:#cbd5e1;font-size:13px;margin-bottom:6px;">แผนก/ส่วนที่รายงาน</label>
+        <select id="welcomeDeptSelect" onchange="toggleCustomWelcomeDept()" style="background:#0f172a;color:#fff;border-color:#475569;padding:10px 12px;">
+          <option value="">-- คลิกเลือกแผนก/ส่วนที่รายงาน --</option>
+          <option value="งานเวชระเบียน/ตรวจสอบสิทธิ์">งานเวชระเบียน/ตรวจสอบสิทธิ์</option>
+          <option value="งาน รับและจำหน่าย ผู้ป่วย">งาน รับและจำหน่าย ผู้ป่วย</option>
+          <option value="งานเรียกเก็บ">งานเรียกเก็บ</option>
+          <option value="งานการเงิน/รับชำระเงิน">งานการเงิน/รับชำระเงิน</option>
+          <option value="แผนกผู้ป่วยนอก (OPD)">แผนกผู้ป่วยนอก (OPD)</option>
+          <option value="แผนกผู้ป่วยใน (IPD)">แผนกผู้ป่วยใน (IPD)</option>
+          <option value="อุบัติเหตุ/ฉุกเฉิน">อุบัติเหตุ/ฉุกเฉิน</option>
+          <option value="ICU">ICU</option>
+          <option value="ห้องยา/เภสัชกรรม">ห้องยา/เภสัชกรรม</option>
+          <option value="X-ray">X-ray</option>
+          <option value="CT computer">CT computer</option>
+          <option value="กายภาพบำบัด">กายภาพบำบัด</option>
+          <option value="__OTHER__">+ อื่นๆ (พิมพ์ระบุชื่อแผนกเอง)</option>
         </select>
+        <input type="text" id="welcomeDeptCustom" class="hidden" placeholder="พิมพ์ชื่อแผนก/ส่วนที่รายงาน..." style="background:#0f172a;color:#fff;border-color:#475569;padding:10px 12px;margin-top:8px;">
       </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>วันที่ / HN</th>
-              <th>สิทธิ์การรักษา</th>
-              <th>ปัญหาที่พบ & รายละเอียด</th>
-              <th>มูลค่า (บาท)</th>
-              <th>สถานะ</th>
-              <th class="no-print">จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="logsBody"></tbody>
-        </table>
+
+      <button class="btn-blue" style="width:100%;justify-content:center;padding:11px;font-size:15px;" onclick="enterSystem()">
+        เข้าสู่ระบบใช้งาน
+      </button>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div>
+          <h1 class="brand-title">ระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล</h1>
+          <div class="brand-sub">
+            ครอบคลุม 9 สิทธิ์การรักษา | ศูนย์เก็บเงินรายได้ &amp; งานประกันสุขภาพ • <span class="brand-credit">ออกแบบและพัฒนาโดย จ่าUC</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-dark" id="btnUserBadge" onclick="changeUser()">แผนก/ส่วน: ยังไม่ระบุ</button>
+          <button class="btn-dark" id="btnAdminToggle" onclick="toggleAdmin()">โหมด Admin</button>
+          <button class="btn-purple" onclick="switchTab('report'); setTimeout(()=>window.print(), 250)">🖨️ พิมพ์รายงาน</button>
+          <button class="btn-green" onclick="exportCSV()">Export Excel (CSV)</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">แดชบอร์ดผู้บริหาร</button>
+        <button class="nav-tab" data-tab="add" onclick="switchTab('add')">+ บันทึกปัญหาใหม่</button>
+        <button class="nav-tab" data-tab="logs" onclick="switchTab('logs')">รายการทั้งหมด &amp; ค้นหา (<span id="tabCount">0</span>)</button>
+        <button class="nav-tab" data-tab="report" onclick="switchTab('report')">รายงานประจำเดือน &amp; พิมพ์</button>
+        <button class="nav-tab" data-tab="catalog" onclick="switchTab('catalog')">จัดการหัวข้อปัญหา (Dropdown)</button>
+        <button class="nav-tab" data-tab="audit" onclick="switchTab('audit')">ประวัติการแก้ไข</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+    <!-- Connection Status -->
+    <div id="statusBanner" class="status-bar status-wait">
+      <span id="statusText">⏳ กำลังเชื่อมต่อฐานข้อมูล Google Sheets...</span>
+      <button class="btn-sm btn-gray" onclick="loadData()">รีเฟรชข้อมูล</button>
+    </div>
+
+    <!-- Global Filter Bar (Dashboard & Logs) -->
+    <div id="globalFilterBar" class="card no-print" style="padding:12px 16px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;">
+          <span style="font-weight:700;color:#334155;">ตัวกรองข้อมูล:</span>
+          <select id="selMonth" onchange="renderAll()" style="width:auto;min-width:200px;">
+            <option value="ALL">ทุกเดือนทั้งหมด</option>
+          </select>
+          <select id="selScheme" onchange="renderAll()" style="width:auto;min-width:220px;">
+            <option value="ALL">ทุกสิทธิ์การรักษา (9 สิทธิ์)</option>
+          </select>
+          <button class="btn-gray btn-sm" onclick="resetFilters()">ล้างตัวกรอง</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-purple" onclick="switchTab('report'); setTimeout(()=>window.print(), 250)">🖨️ พิมพ์รายงาน</button>
+          <button class="btn-blue" onclick="switchTab('add')">+ บันทึกปัญหาใหม่</button>
+        </div>
       </div>
     </div>
-  </section>
 
-<!-- TAB: REPORT & PRINT -->
-  <section id="view-report" class="hidden">
-    <div class="card">
-      <!-- หัวกระดาษรายงานทางการ -->
-      <div style="border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:16px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
-          <div style="flex:1;min-width:260px;">
-            <div style="font-size:16px;font-weight:700;color:#0f172a;">โรงพยาบาลค่ายจักรพงษ์</div>
-            <div style="font-size:15px;font-weight:700;color:#1e293b;margin-top:2px;">ศูนย์เก็บเงินรายได้ และงานประกันสุขภาพ</div>
-            <h2 style="margin:8px 0 0;font-size:17px;color:#0f172a;" id="repTitle">รายงานสรุปปัญหาการเรียกเก็บค่ารักษาพยาบาล</h2>
-            <div style="color:#475569;font-size:13px;margin-top:4px;" id="repSub"></div>
-          </div>
-          <div class="no-print" style="display:flex;gap:8px;">
-            <button class="btn-gray" onclick="copySummary()">คัดลอกข้อความสรุป</button>
-            <button class="btn-purple" onclick="window.print()">🖨️ สั่งพิมพ์รายงาน / บันทึกเป็น PDF</button>
-          </div>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard">
+      <div class="grid4">
+        <div class="kpi-card">
+          <div class="kpi-label">จำนวนปัญหาทั้งหมด</div>
+          <div class="kpi-val" style="color:#0f172a;" id="kpiTotal">0 เคส</div>
         </div>
-      </div>
-
-      <div class="grid4" id="repKpiGrid"></div>
-
-      <div class="row2">
-        <div class="card" style="margin-bottom:14px;">
-          <h4 style="margin:0 0 10px;">1. สรุปแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h4>
-          <div id="repByScheme"></div>
+        <div class="kpi-card">
+          <div class="kpi-label">มูลค่าผลกระทบ</div>
+          <div class="kpi-val" style="color:#e11d48;" id="kpiAmount">0 บาท</div>
         </div>
-        <div class="card" style="margin-bottom:14px;">
-          <h4 style="margin:0 0 10px;">2. สรุปแยกตามกลุ่มต้นเหตุของปัญหา</h4>
-          <div id="repByCause"></div>
+        <div class="kpi-card">
+          <div class="kpi-label">อัตราแก้ไขสำเร็จ</div>
+          <div class="kpi-val" style="color:#059669;" id="kpiRate">0% (0 เคส)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">เคสคงค้าง</div>
+          <div class="kpi-val" style="color:#d97706;" id="kpiPending">0 เคส</div>
         </div>
       </div>
 
       <div class="row2">
-        <div class="card" style="margin-bottom:14px;">
-          <h4 style="margin:0 0 10px;">3. สรุปแยกตามหน่วยงานที่เกี่ยวข้อง</h4>
-          <div id="repByDept"></div>
+        <div class="card">
+          <h3 style="margin:0 0 14px;font-size:16px;">จำนวนปัญหาแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h3>
+          <div id="dashByScheme"></div>
         </div>
-        <div class="card" style="margin-bottom:14px;">
-          <h4 style="margin:0 0 10px;">4. จำนวนเคสแยกตามแผนก/ส่วนที่รายงาน</h4>
-          <div id="repByRecorder"></div>
+        <div class="card">
+          <h3 style="margin:0 0 14px;font-size:16px;">Top 5 ปัญหาที่พบบ่อยที่สุด</h3>
+          <div id="dashTopIssues"></div>
         </div>
       </div>
+    </section>
 
-      <div class="card" style="margin-bottom:0;">
-        <h4 style="margin:0 0 10px;">5. รายละเอียดรายการปัญหาในรอบรายงาน</h4>
+    <!-- TAB 2: ADD ISSUE -->
+    <section id="view-add" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 16px;font-size:18px;">บันทึกปัญหาการเรียกเก็บค่ารักษาพยาบาล</h2>
+        <form id="addForm" onsubmit="submitRecord(event)">
+          <div class="row2">
+            <div>
+              <label>วันที่พบปัญหา *</label>
+              <input type="date" id="fDate" required>
+            </div>
+            <div>
+              <label>สิทธิ์การรักษา *</label>
+              <select id="fScheme" onchange="updateIssueDatalist()" required></select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <label style="margin:0;">ปัญหาที่พบ (เลือกจากรายการด้านล่าง หรือพิมพ์ปัญหาใหม่เองได้ทันที) *</label>
+              <span id="issueCountHint" style="font-size:12px;color:#0284c7;font-weight:600;"></span>
+            </div>
+            <select id="fIssueSelect" onchange="pickIssueFromSelect()" style="margin-bottom:8px;background:#f8fafc;border-color:#93c5fd;"></select>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="fIssue" placeholder="หรือพิมพ์ปัญหาใหม่ / แก้ไขข้อความที่เลือก..." required autocomplete="off">
+              <button type="button" class="btn-gray" onclick="clearIssueInput()" style="white-space:nowrap;">ล้างข้อความ</button>
+            </div>
+            <div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
+              <input type="checkbox" id="fSaveToCatalog" checked style="width:auto;margin:0;">
+              <label for="fSaveToCatalog" style="margin:0;font-weight:400;cursor:pointer;">หากเป็นหัวข้อปัญหาใหม่ ให้บันทึกเก็บเข้า Dropdown ของสิทธิ์นี้โดยอัตโนมัติ</label>
+            </div>
+          </div>
+
+          <div class="row3">
+            <div>
+              <label>ช่องทาง / ระบบที่เกี่ยวข้อง *</label>
+              <select id="fChannel" required>
+                <option value="">-- เลือกช่องทาง --</option>
+                <option value="HOSxP XE">HOSxP XE</option>
+                <option value="e-Claim / New e-Claim">e-Claim / New e-Claim</option>
+                <option value="CSOP / CIPN (กรมบัญชีกลาง)">CSOP / CIPN (กรมบัญชีกลาง)</option>
+                <option value="FDH (Financial Data Hub)">FDH (Financial Data Hub)</option>
+                <option value="One Stop Service (OSS)">One Stop Service (OSS)</option>
+                <option value="เครื่อง EDC / ปิดสิทธิ">เครื่อง EDC / ปิดสิทธิ</option>
+                <option value="ส่งเอกสาร / วางบิลต้นสังกัด">ส่งเอกสาร / วางบิลต้นสังกัด</option>
+                <option value="อื่นๆ">อื่นๆ</option>
+              </select>
+            </div>
+            <div>
+              <label>HN / เลขที่อ้างอิง (4 ตัวท้าย)</label>
+              <input type="text" id="fHn" placeholder="เช่น 0123">
+            </div>
+            <div>
+              <label>มูลค่าผลกระทบ (บาท)</label>
+              <input type="number" id="fAmount" value="0" min="0" step="0.01">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label>ประเภทต้นเหตุของปัญหา *</label>
+              <select id="fCause" required>
+                <option value="">-- เลือกต้นเหตุ --</option>
+                <option value="การตรวจสอบสิทธิ / ปิดสิทธิ / Authen">การตรวจสอบสิทธิ / ปิดสิทธิ / Authen</option>
+                <option value="การลงรหัสโรค (ICD-10) / หัตถการ / สรุปชาร์ต">การลงรหัสโรค (ICD-10) / หัตถการ / สรุปชาร์ต</option>
+                <option value="การคีย์ค่าบริการ / ค่ายา / อุปกรณ์ใน HOSxP">การคีย์ค่าบริการ / ค่ายา / อุปกรณ์ใน HOSxP</option>
+                <option value="เอกสารประกอบการเบิก / หนังสือส่งตัวไม่ครบ">เอกสารประกอบการเบิก / หนังสือส่งตัวไม่ครบ</option>
+                <option value="ระบบส่งข้อมูล / โปรแกรมขัดข้อง">ระบบส่งข้อมูล / โปรแกรมขัดข้อง</option>
+                <option value="เงื่อนไขหลักเกณฑ์กองทุน / ติด C">เงื่อนไขหลักเกณฑ์กองทุน / ติด C</option>
+              </select>
+            </div>
+            <div>
+              <label>หน่วยงานที่เกี่ยวข้อง *</label>
+              <select id="fDept" required>
+                <option value="">-- เลือกหน่วยงาน --</option>
+                <option value="งานเวชระเบียน/ตรวจสอบสิทธิ์">งานเวชระเบียน/ตรวจสอบสิทธิ์</option>
+                <option value="งาน รับและจำหน่าย ผู้ป่วย">งาน รับและจำหน่าย ผู้ป่วย</option>
+                <option value="งานเรียกเก็บ">งานเรียกเก็บ</option>
+                <option value="งานการเงิน/รับชำระเงิน">งานการเงิน/รับชำระเงิน</option>
+                <option value="งานประกันสุขภาพ">งานประกันสุขภาพ</option>
+                <option value="แพทย์ / องค์กรแพทย์">แพทย์ / องค์กรแพทย์</option>
+                <option value="แผนกผู้ป่วยนอก (OPD)">แผนกผู้ป่วยนอก (OPD)</option>
+                <option value="แผนกผู้ป่วยใน (IPD)">แผนกผู้ป่วยใน (IPD)</option>
+                <option value="อุบัติเหตุ/ฉุกเฉิน">อุบัติเหตุ/ฉุกเฉิน</option>
+                <option value="ICU">ICU</option>
+                <option value="ห้องยา/เภสัชกรรม">ห้องยา/เภสัชกรรม</option>
+                <option value="X-ray / CT computer">X-ray / CT computer</option>
+                <option value="กายภาพบำบัด">กายภาพบำบัด</option>
+                <option value="ศูนย์คอมพิวเตอร์ / IT">ศูนย์คอมพิวเตอร์ / IT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label>สถานะการดำเนินการ</label>
+              <select id="fStatus">
+                <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                <option value="แก้ไขสำเร็จ">แก้ไขสำเร็จ</option>
+                <option value="ยกเลิก/ไม่เข้าเกณฑ์">ยกเลิก/ไม่เข้าเกณฑ์</option>
+              </select>
+            </div>
+            <div>
+              <label>รายละเอียดเพิ่มเติม / หมายเหตุ</label>
+              <input type="text" id="fNote" placeholder="ระบุรายละเอียดเพิ่มเติม">
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+            <div style="flex:1;min-width:240px;">
+              <label>แผนก/ส่วนที่รายงาน (ผู้บันทึก) *</label>
+              <input type="text" id="fRecorder" placeholder="ระบุแผนก/ส่วนที่รายงาน" required>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-gray" onclick="switchTab('dashboard')">ยกเลิก</button>
+              <button type="submit" id="btnSave" class="btn-blue">Save (บันทึกข้อมูล)</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: LOGS & SEARCH -->
+    <section id="view-logs" class="hidden">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;">
+          <input type="text" id="txtSearch" oninput="renderLogs()" placeholder="ค้นหาปัญหา, HN, แผนก/ผู้บันทึก, สิทธิ์..." style="max-width:360px;">
+          <select id="selStatus" onchange="renderLogs()" style="width:auto;min-width:180px;">
+            <option value="ALL">ทุกสถานะ</option>
+            <option value="รอตรวจสอบ">รอตรวจสอบ</option>
+            <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+            <option value="แก้ไขสำเร็จ">แก้ไขสำเร็จ</option>
+            <option value="ยกเลิก/ไม่เข้าเกณฑ์">ยกเลิก/ไม่เข้าเกณฑ์</option>
+          </select>
+        </div>
+
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th style="width:90px;">วันที่</th>
-                <th style="width:110px;">สิทธิ์ / HN</th>
-                <th>ปัญหาที่พบ & วิธีแก้ไข</th>
-                <th style="width:95px;text-align:right;">มูลค่า (บาท)</th>
-                <th style="width:115px;">สถานะ</th>
+                <th style="width:110px;">วันที่ / HN</th>
+                <th style="width:165px;">สิทธิ์การรักษา</th>
+                <th>ปัญหาที่พบ &amp; รายละเอียด</th>
+                <th style="width:105px;text-align:right;">มูลค่า (บาท)</th>
+                <th style="width:125px;">สถานะ</th>
+                <th style="width:150px;">จัดการ</th>
               </tr>
             </thead>
-            <tbody id="repTableBody"></tbody>
+            <tbody id="logsTableBody"></tbody>
           </table>
         </div>
       </div>
+    </section>
 
-      <!-- ส่วนลงนามผู้จัดทำและผู้ตรวจรายงาน (แสดงเมื่อสั่งพิมพ์) -->
-      <div class="print-only" style="margin-top:32px;page-break-inside:avoid;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;text-align:center;">
-          <div>
-            <div>ลงชื่อ ...................................................... ผู้จัดทำรายงาน</div>
-            <div style="margin-top:6px;">( ...................................................... )</div>
-            <div style="margin-top:4px;">ตำแหน่ง/แผนก <span id="repSignDept">............................................</span></div>
-            <div style="margin-top:4px;color:#475569;" id="repPrintDate"></div>
-          </div>
-          <div>
-            <div>ลงชื่อ ...................................................... ผู้ตรวจรายงาน</div>
-            <div style="margin-top:6px;">( ...................................................... )</div>
-            <div style="margin-top:4px;">ตำแหน่ง ......................................................</div>
-            <div style="margin-top:4px;color:#475569;">วันที่ ........ / ...................... / ............</div>
+    <!-- TAB 4: REPORT & PRINT -->
+    <section id="view-report" class="hidden">
+      <div class="card">
+        <!-- หัวกระดาษรายงานทางการ -->
+        <div style="border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div style="flex:1;min-width:260px;">
+              <div style="font-size:16px;font-weight:700;color:#0f172a;">โรงพยาบาลค่ายจักรพงษ์</div>
+              <div style="font-size:15px;font-weight:700;color:#1e293b;margin-top:2px;">ศูนย์เก็บเงินรายได้ และงานประกันสุขภาพ</div>
+              <h2 style="margin:8px 0 0;font-size:17px;color:#0f172a;" id="repTitle">รายงานสรุปปัญหาการเรียกเก็บค่ารักษาพยาบาล</h2>
+              <div style="color:#475569;font-size:13px;margin-top:4px;" id="repSub"></div>
+            </div>
+            <div class="no-print" style="display:flex;gap:8px;">
+              <button class="btn-gray" onclick="copySummary()">คัดลอกข้อความสรุป</button>
+              <button class="btn-purple" onclick="window.print()">🖨️ สั่งพิมพ์รายงาน / บันทึกเป็น PDF</button>
+            </div>
           </div>
         </div>
-        <div style="margin-top:20px;text-align:right;font-size:10px;color:#64748b;">
-          พิมพ์จากระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล (ออกแบบและพัฒนาโดย จ่าUC)
+
+        <div class="grid4" id="repKpiGrid"></div>
+
+        <div class="row2">
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="margin:0 0 10px;">1. สรุปแยกตามสิทธิ์การรักษา (9 สิทธิ์)</h4>
+            <div id="repByScheme"></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="margin:0 0 10px;">2. สรุปแยกตามกลุ่มต้นเหตุของปัญหา</h4>
+            <div id="repByCause"></div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="margin:0 0 10px;">3. สรุปแยกตามหน่วยงานที่เกี่ยวข้อง</h4>
+            <div id="repByDept"></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="margin:0 0 10px;">4. จำนวนเคสแยกตามแผนก/ส่วนที่รายงาน</h4>
+            <div id="repByRecorder"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h4 style="margin:0 0 10px;">5. รายละเอียดรายการปัญหาในรอบรายงาน</h4>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:90px;">วันที่</th>
+                  <th style="width:125px;">สิทธิ์ / HN</th>
+                  <th>ปัญหาที่พบ &amp; วิธีแก้ไข</th>
+                  <th style="width:95px;text-align:right;">มูลค่า (บาท)</th>
+                  <th style="width:115px;">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="repTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ส่วนลงนาม (แสดงเมื่อสั่งพิมพ์) -->
+        <div class="print-only" style="margin-top:32px;page-break-inside:avoid;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;text-align:center;">
+            <div>
+              <div>ลงชื่อ ...................................................... แผนกหรือกองที่เกี่ยวข้อง</div>
+              <div style="margin-top:6px;">( ...................................................... )</div>
+              <div style="margin-top:4px;">ตำแหน่ง/แผนก <span id="repSignDept">............................................</span></div>
+              <div style="margin-top:4px;color:#475569;" id="repPrintDate"></div>
+            </div>
+            <div>
+              <div>ลงชื่อ ...................................................... ผู้ตรวจรายงาน</div>
+              <div style="margin-top:6px;">( ...................................................... )</div>
+              <div style="margin-top:4px;">ตำแหน่ง ......................................................</div>
+              <div style="margin-top:4px;color:#475569;">วันที่ ........ / ...................... / ............</div>
+            </div>
+          </div>
+          <div style="margin-top:20px;text-align:right;font-size:10px;color:#64748b;">
+            พิมพ์จากระบบตรวจจับและวิเคราะห์ปัญหาการเรียกเก็บค่ารักษาพยาบาล (ออกแบบและพัฒนาโดย จ่าUC)
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TAB: CATALOG -->
-  <section id="view-catalog" class="hidden no-print">
-    <div class="card">
-      <h3 style="margin-top:0">จัดการหัวข้อปัญหา (Dropdown แยกตามสิทธิ์การรักษา)</h3>
-      <div class="row2" style="margin-bottom:14px;">
-        <div><label>เลือกสิทธิ์การรักษา</label><select id="catScheme" onchange="renderCatalog()"></select></div>
-        <div>
-          <label>เพิ่มหัวข้อปัญหาใหม่ในสิทธิ์ที่เลือก</label>
+    <!-- TAB 5: CATALOG MANAGER -->
+    <section id="view-catalog" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 12px;">จัดการหัวข้อปัญหาแนะนำ (Dropdown แยกตามสิทธิ์การรักษา)</h3>
+        <div class="row2" style="align-items:end;">
+          <div>
+            <label>เลือกสิทธิ์การรักษาที่ต้องการจัดการ</label>
+            <select id="catScheme" onchange="renderCatalog()"></select>
+          </div>
           <div style="display:flex;gap:8px;">
-            <input type="text" id="newCatText" placeholder="พิมพ์หัวข้อปัญหาใหม่...">
-            <button class="btn-blue" onclick="addCatalogItem()">+ เพิ่มรายการ</button>
+            <input type="text" id="newCatText" placeholder="พิมพ์หัวข้อปัญหาใหม่ที่ต้องการเพิ่มเข้า Dropdown...">
+            <button class="btn-blue" onclick="addCatalogItem()" style="white-space:nowrap;">+ เพิ่มหัวข้อ</button>
           </div>
         </div>
+        <div id="catalogList" style="margin-top:12px;"></div>
       </div>
-      <div id="catList"></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TAB: AUDIT -->
-  <section id="view-audit" class="hidden no-print">
-    <div class="card">
-      <div class="filter-bar" style="margin-bottom:12px;">
-        <h3 style="margin:0">ประวัติการบันทึก / แก้ไข / ลบ (ล่าสุด 300 รายการ)</h3>
-        <button class="btn-gray" onclick="loadAudit()">รีเฟรช</button>
+    <!-- TAB 6: AUDIT LOG -->
+    <section id="view-audit" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 12px;">ประวัติการบันทึกและปรับปรุงสถานะ</h3>
+        <div id="auditList"></div>
       </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>เวลา</th><th>การกระทำ</th><th>รหัสเคส</th><th>แผนก/ผู้ดำเนินการ</th><th>รายละเอียด</th></tr></thead>
-          <tbody id="auditBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
+    </section>
+  </main>
 
-<!-- EDIT MODAL -->
-<div id="editModal" class="modal hidden no-print">
-  <div class="modal-box">
-    <h3 style="margin-top:0" id="editTitle">แก้ไขรายการ</h3>
-    <input type="hidden" id="eId">
-    <div class="row2">
-      <div class="fg"><label>วันที่พบปัญหา</label><input type="date" id="eDate"></div>
-      <div class="fg"><label>สิทธิ์การรักษา</label><select id="eScheme"></select></div>
-    </div>
-    <div class="fg"><label>ปัญหาที่พบ *</label><input type="text" id="eIssue"></div>
-    <div class="row3">
-      <div class="fg"><label>ช่องทาง / ระบบ *</label><select id="eChannel"></select></div>
-      <div class="fg"><label>HN (4 ตัวท้าย)</label><input type="text" id="eHn"></div>
-      <div class="fg"><label>มูลค่าผลกระทบ (บาท)</label><input type="number" id="eAmount"></div>
-    </div>
-    <div class="row2">
-      <div class="fg"><label>ประเภทต้นเหตุ *</label><select id="eCause"></select></div>
-      <div class="fg"><label>หน่วยงานที่เกี่ยวข้อง *</label><select id="eDept"></select></div>
-    </div>
-    <div class="row3">
-      <div class="fg"><label>สถานะ</label><select id="eStatus" onchange="toggleEditSolution()"></select></div>
-      <div class="fg" style="grid-column: span 2;"><label>หมายเหตุ</label><input type="text" id="eNote"></div>
-    </div>
-    <div id="editSolBox" class="hidden" style="background:#ecfdf5;padding:12px;border-radius:8px;border:1px solid #a7f3d0;margin-bottom:12px;">
-      <div class="row2">
-        <div class="fg"><label>วันที่ดำเนินการเสร็จ *</label><input type="date" id="eResDate"></div>
-        <div class="fg"><label>แผนก/ผู้ดำเนินการ *</label><input type="text" id="eResBy"></div>
-      </div>
-      <div class="fg" style="margin-bottom:0;"><label>วิธีแก้ไข / เหตุผลปิดเคส *</label><input type="text" id="eSolution"></div>
-    </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;">
-      <button class="btn-gray" onclick="closeEdit()">ยกเลิก</button>
-      <button class="btn-blue" onclick="saveEdit()">Save (บันทึกการแก้ไข)</button>
-    </div>
-  </div>
-</div>
+  <script>
+    // =========================================================================
+    // 1. ตั้งค่าการเชื่อมต่อ Google Apps Script Web App (วางลิงก์ /exec ตัวล่าสุดตรงนี้)
+    // =========================================================================
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_l5OM-KGL64_qKcxG1JsPR0Bd_lyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
+    const ACCESS_KEY = 'JKP2569';
 
-<script>
-const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_l5OM-KGL64_qKcxG1JsPR0Bd_lyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
-const ACCESS_KEY = 'cash_11490';
-const ADMIN_PIN = '2569';
+    // =========================================================================
+    // 2. ข้อมูลสิทธิ์การรักษาทั้ง 9 สิทธิ์ และฐานหัวข้อปัญหาเบื้องต้น
+    // =========================================================================
+    const SCHEMES = [
+      { id: 'CGD', name: 'สิทธิ์กรมบัญชีกลาง', short: 'กรมบัญชีกลาง', color: '#2563eb' },
+      { id: 'LGO', name: 'สิทธิ์ อปท.', short: 'อปท.', color: '#0891b2' },
+      { id: 'BMA', name: 'สิทธิ์ กทม.', short: 'กทม.', color: '#16a34a' },
+      { id: 'BMTA', name: 'สิทธิ์ ขสมก.', short: 'ขสมก.', color: '#d97706' },
+      { id: 'SRT', name: 'สิทธิ์การรถไฟแห่งประเทศไทย', short: 'รฟท.', color: '#dc2626' },
+      { id: 'CASH', name: 'สิทธิ์ชำระเงินสด', short: 'ชำระเงินสด', color: '#475569' },
+      { id: 'SSS', name: 'สิทธิ์ประกันสังคม', short: 'ประกันสังคม', color: '#7c3aed' },
+      { id: 'UC', name: 'สิทธิหลักประกันสุขภาพถ้วนหน้า', short: 'บัตรทอง (UC)', color: '#ea580c' },
+      { id: 'ACT_WCF', name: 'สิทธิ์ พ.ร.บ./กองทุนทดแทน', short: 'พ.ร.บ./กองทุนทดแทน', color: '#0d9488' }
+    ];
 
-const SCHEMES = [
-  { id: 'CGD', name: 'สิทธิ์กรมบัญชีกลาง', short: 'กรมบัญชีกลาง', color: '#2563eb' },
-  { id: 'LGO', name: 'สิทธิ์ อปท.', short: 'อปท.', color: '#0891b2' },
-  { id: 'BMA', name: 'สิทธิ์ กทม.', short: 'กทม.', color: '#16a34a' },
-  { id: 'BMTA', name: 'สิทธิ์ ขสมก.', short: 'ขสมก.', color: '#d97706' },
-  { id: 'SRT', name: 'สิทธิ์การรถไฟแห่งประเทศไทย', short: 'รฟท.', color: '#dc2626' },
-  { id: 'CASH', name: 'สิทธิ์ชำระเงินสด', short: 'ชำระเงินสด', color: '#475569' },
-  { id: 'SSS', name: 'สิทธิ์ประกันสังคม', short: 'ประกันสังคม', color: '#7c3aed' },
-  { id: 'UC', name: 'สิทธิหลักประกันสุขภาพถ้วนหน้า', short: 'บัตรทอง (UC)', color: '#ea580c' },
-  { id: 'ACT_WCF', name: 'สิทธิ์ พ.ร.บ./กองทุนทดแทน', short: 'พ.ร.บ./กองทุนทดแทน', color: '#0d9488' }
-];
-const CHANNELS = ['e-Claim / FDH', 'CSOP (ผู้ป่วยนอก)', 'CIPN (ผู้ป่วยใน)', 'เครื่อง EDC / ระบบปิดสิทธิ', 'วางบิล / เรียกเก็บต้นสังกัด', 'จุดลงทะเบียน / ตรวจสอบสิทธิ์', 'การเงิน / รับชำระเงินหน้าเคาน์เตอร์', 'ระบบเวชระเบียน / สรุปชาร์ต', 'อื่นๆ'];
-const CAUSE_TYPES = ['ระบบขัดข้อง/ไม่เชื่อมโยง (HIS / e-Claim / FDH / ระบบตรวจสอบสิทธิ์)', 'ผู้ปฏิบัติงาน: คีย์ข้อมูลผิด/ไม่ครบ/ตกหล่น', 'ผู้ปฏิบัติงาน: ไม่ปฏิบัติตามขั้นตอน/ดำเนินการล่าช้า', 'สิทธิ์ผู้ป่วย: สิทธิ์ว่าง/หมดสิทธิ์/ไม่ตรงทะเบียน', 'เอกสารไม่ครบ/ไม่ตรงเงื่อนไข (ผู้ป่วยหรือหน่วยงานอื่น)', 'หน่วยงานภายนอก: ตอบกลับ/ชำระเงินล่าช้า', 'เกณฑ์/ข้อกำหนดการจ่ายเปลี่ยนแปลง', 'อื่นๆ'];
-const DEPARTMENTS = ['งานลงทะเบียน/ตรวจสอบสิทธิ์', 'งานการเงิน/รับชำระเงิน', 'งานเวชระเบียน/สรุปชาร์ต', 'งานเรียกเก็บ/หลังบ้าน', 'ห้องยา/เภสัชกรรม', 'แพทย์/พยาบาลผู้ให้บริการ', 'ศูนย์คอมพิวเตอร์/IT', 'หน่วยงานภายนอก', 'อื่นๆ'];
-const STATUSES = ['รอตรวจสอบ', 'กำลังดำเนินการ', 'แก้ไขแล้ว', 'ปิดเคส/เรียกเก็บไม่ได้'];
-const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const DEFAULT_CATALOG = {
+      CGD: [
+        'ส่งเบิก CSOP (ผู้ป่วยนอก) ไม่ผ่าน / ติด Error รหัสยา TMT หรือรหัสกรมบัญชีกลาง',
+        'ส่งเบิก CIPN (ผู้ป่วยใน) ติด C / แพทย์สรุปชาร์ตล่าช้าเกินกำหนด',
+        'ไม่ได้สแกนจ่ายตรง / ปิดสิทธิผ่านระบบกรมบัญชีกลาง ณ จุดบริการ',
+        'เบิกค่ารักษาพยาบาลเกินสิทธิ / รายการเบิกไม่ได้ตามเกณฑ์กรมบัญชีกลาง',
+        'ผู้ป่วยสิทธิกรมบัญชีกลาง แต่ระบบขึ้นสิทธิว่างหรือสิทธิไม่ตรง'
+      ],
+      LGO: [
+        'ส่งเบิกค่ารักษา อปท. ไม่ผ่าน / ข้อมูลสิทธิไม่ตรงฐานข้อมูล สปสช.',
+        'เผลอรูดบัตรปิดสิทธิ อปท. ผ่านเครื่อง EDC (ผิดหลักเกณฑ์ สปสช. ว5783)',
+        'ไม่ได้ขอรหัสปิดสิทธิ อปท. ผ่านระบบ Web / API ของ สปสช.',
+        'ติด C ข้อมูลรหัสโรคหรือหัตถการผู้ป่วยนอก/ผู้ป่วยใน สิทธิ อปท.'
+      ],
+      BMA: [
+        'ไม่มีหนังสือรับรองสิทธิ / หนังสือส่งตัวจากต้นสังกัด กทม.',
+        'ส่งเบิกค่ารักษาสิทธิ กทม. ไม่ผ่านตามเงื่อนไขรายการเบิก',
+        'ข้อมูลรหัสบริการหรือค่าใช้จ่ายผู้ป่วยนอก/ผู้ป่วยใน กทม. ไม่ครบถ้วน'
+      ],
+      BMTA: [
+        'ไม่มีหนังสือส่งตัว / บัตรรับรองสิทธิพนักงาน ขสมก. ประกอบการเบิก',
+        'รายการยาหรือเวชภัณฑ์เกินกรอบที่ ขสมก. กำหนดให้เบิกได้',
+        'เอกสารวางบิลเรียกเก็บ ขสมก. ขาดลายเซ็นรับรองหรือใบเสร็จรับเงิน'
+      ],
+      SRT: [
+        'ขาดหนังสือส่งตัว / ใบรับรองสิทธิการรถไฟแห่งประเทศไทย (รฟท.)',
+        'ค่าห้อง/ค่าอาหาร หรือรายการตรวจพิเศษเกินสิทธิเบิกจ่ายตรง รฟท.',
+        'ส่งข้อมูลเรียกเก็บ รฟท. ล่าช้าหรือเอกสารประกอบไม่ครบชุด'
+      ],
+      CASH: [
+        'ผู้ป่วยค้างชำระค่ารักษาพยาบาล / ขอผ่อนชำระหลังจำหน่าย',
+        'คิดค่ารักษาพยาบาลตกหล่นในระบบ HOSxP ก่อนผู้ป่วยชำระเงิน',
+        'ผู้ป่วยขอเปลี่ยนสิทธิย้อนหลัง (จากชำระเงินสดเป็นสิทธิกองทุนอื่น)'
+      ],
+      SSS: [
+        'ผู้ป่วยประกันสังคมเข้ารับบริการฉุกเฉิน (UCEP / ฉุกเฉินวิกฤต) เอกสารไม่ครบ',
+        'ส่งเบิกกรณีทันตกรรม / คลอดบุตร / ตรวจสุขภาพ ประกันสังคมไม่ผ่าน',
+        'ไม่ได้ตรวจสอบสิทธิโรงพยาบาลตามบัตรรับรองสิทธิก่อนให้บริการ',
+        'เบิกค่าบริการทางการแพทย์กรณีโรคเรื้อรัง/ค่าใช้จ่ายสูง ประกันสังคมติดขัด'
+      ],
+      UC: [
+        'ไม่ได้ขอรหัสยืนยันตัวตน (Authen Code) หรือไม่ได้ปิดสิทธิหลังรับบริการ',
+        'ส่งเบิก New e-Claim / FDH ติด C (รหัสโรค ICD-10 / หัตถการ / ข้อมูล F16 ไม่ครบ)',
+        'กรณี OP Anywhere / ผู้ป่วยนอกข้ามเขต ข้อมูลการคัดกรองหรือรหัสบริการไม่ครบเงื่อนไข',
+        'เกิดภาวะสิทธิว่าง ณ วันรับบริการ / ยังไม่ดำเนินการโอนย้ายสิทธิทหารกองประจำการ (OSS)',
+        'เบิกจ่ายรายการ Fee Schedule / บริการสร้างเสริมสุขภาพฯ (P&P) ไม่ผ่านเกณฑ์ สปสช.',
+        'ผู้ป่วยใน (IP / DRG) ติด C หรือแพทย์สรุปชาร์ตล่าช้าเกินกำหนดส่งเบิก'
+      ],
+      ACT_WCF: [
+        'ขาดสำเนาบันทึกประจำวันตำรวจ / สำเนากรมธรรม์ พ.ร.บ. / สำเนาทะเบียนรถ',
+        'ค่ารักษาพยาบาลเกินวงเงินคุ้มครองเบื้องต้น พ.ร.บ. (30,000 บาท) รอผลพิสูจน์ถูก-ผิด',
+        'ส่งเบิกค่ารักษา พ.ร.บ. ผ่านระบบ e-Claim / บริษัทกลางคุ้มครองผู้ประสบภัยจากรถ ไม่ผ่าน',
+        'ขาดหนังสือส่งตัวนายจ้าง (แบบ กท.44) หรือแบบแจ้งการประสบอันตราย (กท.16) ของกองทุนเงินทดแทน',
+        'บริษัทประกันภัย / กองทุนเงินทดแทน ปฏิเสธการจ่ายหรือชำระเงินล่าช้าเกินกำหนด'
+      ]
+    };
 
-const DEFAULT_CATALOG = {
-  CGD: [
-    'ส่งเบิก CSOP (ผู้ป่วยนอก) ไม่ผ่าน / ติด Error รหัสยา TMT หรือรหัสกรมบัญชีกลาง',
-    'ส่งเบิก CIPN (ผู้ป่วยใน) ติด C / ข้อมูลสรุปชาร์ตหรือรหัสโรคไม่สมบูรณ์',
-    'ระบบยืนยันตัวตน / สแกนนิ้ว / ThaiID / เครื่อง EDC ขัดข้อง ณ จุดบริการ',
-    'เบิกจ่ายตรงไม่ได้ (สิทธิถูกระงับชั่วคราว / ยังไม่ลงทะเบียนเบิกจ่ายตรง)',
-    'รายการยานอกบัญชียาหลักแห่งชาติ (NED) ขาดใบรับรองแพทย์ / DUE Form (เกณฑ์ ว.114 / ว.124)',
-    'ผู้ป่วยในเบิกค่าห้อง/ค่าอาหาร หรืออุปกรณ์อวัยวะเทียมเกินอัตราที่กรมบัญชีกลางกำหนด',
-    'ส่งเบิกกรณีอุบัติเหตุฉุกเฉิน (UCEP / นอกเวลาราชการ) เอกสารรับรองไม่ครบ'
-  ],
-  LGO: [
-    'ปิดสิทธิ อปท. ผ่านเครื่อง EDC ไม่ได้ (ตามประกาศ สปสช. ว5783) / ติดขัดการปิดสิทธิทางเลือกอื่น',
-    'สิทธิ์ อปท. ไม่อัปเดตในระบบตรวจสอบสิทธิ์ (ขึ้นสิทธิว่าง หรือค้างสิทธิเดิม)',
-    'ส่งเบิกค่ารักษาพยาบาล อปท. ผ่านระบบ e-Claim / FDH ติด C',
-    'รอหนังสือรับรองสิทธิ์ / ใบส่งตัวจากต้นสังกัด อปท. (อบต./เทศบาล/อบจ.)',
-    'รายการยานอกบัญชียาหลักฯ (NED) หรือค่าอุปกรณ์เกินเกณฑ์เบิกจ่าย อปท.'
-  ],
-  BMA: [
-    'ตรวจสอบสิทธิ์ข้าราชการ/ลูกจ้าง กทม. ไม่พบข้อมูลในระบบตรวจสอบสิทธิ์',
-    'เอกสารประกอบการเบิกจ่ายต้นสังกัด กทม. ไม่ครบถ้วน',
-    'ส่งเบิกค่ารักษาผู้ป่วยในหรือค่าอุปกรณ์เกินอัตราที่ กทม. กำหนด'
-  ],
-  BMTA: [
-    'ไม่มีหนังสือส่งตัว / ใบรับรองสิทธิจากต้นสังกัด ขสมก.',
-    'วงเงินค่ารักษาพยาบาลเกินเกณฑ์ที่ ขสมก. กำหนด',
-    'เบิกค่ายา/เวชภัณฑ์นอกรายการที่ ขสมก. อนุมัติ'
-  ],
-  SRT: [
-    'ขาดหนังสือรับรองสิทธิ์จากการรถไฟแห่งประเทศไทย (รฟท.)',
-    'รายการค่าห้อง/ค่าอาหาร หรือค่าบริการเกินอัตราที่ รฟท. กำหนด',
-    'ใบรับรองแพทย์/เอกสารประกอบการเบิกจ่ายไม่ครบตามเงื่อนไข รฟท.'
-  ],
-  CASH: [
-    'ผู้ป่วยค้างชำระค่ารักษาพยาบาล / ขอทำสัญญาผ่อนชำระ',
-    'คีย์รายการค่ารักษาพยาบาล / ค่าหัตถการ / ค่ายาหน้าเคาน์เตอร์ผิดพลาด',
-    'ผู้ป่วยขอเปลี่ยนสิทธิ์การรักษาย้อนหลัง (มีสิทธิ์รักษาพยาบาลแต่ไม่ได้แจ้งตอนลงทะเบียน)',
-    'ปรับปรุงยอด / คืนเงินค่าบริการทางการแพทย์หน้าเคาน์เตอร์'
-  ],
-  SSS: [
-    'ส่งเบิกกรณีฉุกเฉิน (72 ชม.) ติดเงื่อนไข / เกณฑ์สำนักงานประกันสังคม',
-    'ขาดหนังสือส่งตัวจากโรงพยาบาลตามสิทธิ์ประกันสังคม (กรณีส่งต่อ)',
-    'ระบบตรวจสอบสิทธิ์ประกันสังคมขัดข้อง / ข้อมูลสิทธิซ้ำซ้อนกับกองทุนอื่น',
-    'เบิกค่าบริการทางการแพทย์กรณีทันตกรรม / โรคเรื้อรัง / ล้างไต เกินวงเงินที่กำหนด',
-    'ส่งข้อมูลเบิกจ่ายกองทุนเงินทดแทน (ประสบอันตรายจากการทำงาน) เอกสารไม่ครบ'
-  ],
-  UC: [
-    'ไม่ได้ขอรหัสยืนยันตัวตน (Authen Code) หรือไม่ได้ปิดสิทธิหลังรับบริการ',
-    'ส่งเบิก New e-Claim / FDH ติด C (รหัสโรค ICD-10 / หัตถการ / ข้อมูล F16 ไม่ครบ)',
-    'กรณี OP Anywhere / ผู้ป่วยนอกข้ามเขต ข้อมูลการคัดกรองหรือรหัสบริการไม่ครบเงื่อนไข',
-    'เกิดภาวะสิทธิว่าง ณ วันรับบริการ / ยังไม่ดำเนินการโอนย้ายสิทธิทหารกองประจำการ (OSS)',
-    'เบิกจ่ายรายการ Fee Schedule / บริการสร้างเสริมสุขภาพฯ (P&P) ไม่ผ่านเกณฑ์ สปสช.',
-    'ผู้ป่วยใน (IP / DRG) ติด C หรือแพทย์สรุปชาร์ตล่าช้าเกินกำหนดส่งเบิก'
-  ],
-  ACT_WCF: [
-    'ขาดสำเนาบันทึกประจำวันตำรวจ / สำเนากรมธรรม์ พ.ร.บ. / สำเนาทะเบียนรถ',
-    'ค่ารักษาพยาบาลเกินวงเงินคุ้มครองเบื้องต้น พ.ร.บ. (30,000 บาท) รอผลพิสูจน์ถูก-ผิด',
-    'ส่งเบิกค่ารักษา พ.ร.บ. ผ่านระบบ e-Claim / บริษัทกลางคุ้มครองผู้ประสบภัยจากรถ ไม่ผ่าน',
-    'ขาดหนังสือส่งตัวนายจ้าง (แบบ กท.44) หรือแบบแจ้งการประสบอันตราย (กท.16) ของกองทุนเงินทดแทน',
-    'บริษัทประกันภัย / กองทุนเงินทดแทน ปฏิเสธการจ่ายหรือชำระเงินล่าช้าเกินกำหนด'
-  ]
-};
+    // =========================================================================
+    // 3. ตัวแปรสถานะของระบบ
+    // =========================================================================
+    let records = [];
+    let catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+    let currentUser = '';
+    let isAdmin = false;
+    let activeTab = 'dashboard';
 
-let records = [];
-let catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
-let isAdmin = sessionStorage.getItem('billing_admin_mode') === '1';
+    // =========================================================================
+    // 4. ฟังก์ชันจัดการวันที่และตัวช่วยทั่วไป
+    // =========================================================================
+    function todayStr() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
 
-// ล้างค่า cash_11490 หากเคยบันทึกผิดช่องเป็นชื่อแผนก/ผู้บันทึก
-let savedDept = localStorage.getItem('billing_recorder') || '';
-if (savedDept === ACCESS_KEY) {
-  savedDept = '';
-  localStorage.removeItem('billing_recorder');
-}
-localStorage.removeItem('billing_key');
-let currentUser = savedDept;
-let activeTab = 'dashboard';
+    function normalizeDateStr(d) {
+      const s = String(d || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) {
+        let y = Number(m[1]);
+        if (y > 2400) y -= 543;
+        return `${y}-${m[2]}-${m[3]}`;
+      }
+      return s;
+    }
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
-const isClosed = st => st === 'แก้ไขแล้ว' || st === 'ปิดเคส/เรียกเก็บไม่ได้';
+    function formatThaiDate(dateStr) {
+      const nd = normalizeDateStr(dateStr);
+      const m = nd.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return dateStr || '-';
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${Number(m[1]) + 543}`;
+    }
 
-const formatThaiMonth = ym => {
-  if (!ym || ym === 'ALL') return 'ทุกเดือนทั้งหมด';
-  const [y, m] = ym.split('-').map(Number);
-  return `${THAI_MONTHS[m - 1] || ''} พ.ศ. ${y + 543}`;
-};
-const formatThaiDate = ymd => {
-  if (!ymd) return '-';
-  const [y, m, d] = ymd.split('-').map(Number);
-  return `${d} ${THAI_MONTHS[m - 1] || ''} ${y + 543}`;
-};
+    function formatThaiMonth(ym) {
+      const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ym;
+      const months = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+      return `${months[Number(m[2]) - 1]} พ.ศ. ${Number(m[1]) + 543}`;
+    }
 
-function enterSystem() {
-  const inputDept = document.getElementById('welcomeDeptInput').value.trim();
-  if (inputDept) {
-    currentUser = inputDept;
-    localStorage.setItem('billing_recorder', currentUser);
-    document.getElementById('fRecorder').value = currentUser;
-    updateTopBar();
-  }
-  document.getElementById('welcomeModal').classList.add('hidden');
-}
+    function getSchemeObj(id) {
+      return SCHEMES.find(s => s.id === id) || { id, name: id, short: id, color: '#64748b' };
+    }
 
-async function callServer(action, payload = {}, retries = 2) {
-  let lastErr;
-  for (let i = 0; i <= retries; i++) {
-    try {
+    function money(n) {
+      return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    // =========================================================================
+    // 5. จัดการหน้าต้อนรับและการเลือกแผนก (รีเฟรชแล้วเริ่มเป็นค่าว่างเสมอ)
+    // =========================================================================
+    function toggleCustomWelcomeDept() {
+      const isOther = document.getElementById('welcomeDeptSelect').value === '__OTHER__';
+      document.getElementById('welcomeDeptCustom').classList.toggle('hidden', !isOther);
+      if (isOther) document.getElementById('welcomeDeptCustom').focus();
+    }
+
+    function enterSystem() {
+      const sel = document.getElementById('welcomeDeptSelect').value;
+      const chosen = sel === '__OTHER__' ? document.getElementById('welcomeDeptCustom').value.trim() : sel;
+      currentUser = chosen;
+      document.getElementById('fRecorder').value = currentUser;
+      updateTopBar();
+      document.getElementById('welcomeModal').classList.add('hidden');
+    }
+
+    function changeUser() {
+      document.getElementById('welcomeDeptSelect').value = '';
+      document.getElementById('welcomeDeptCustom').value = '';
+      document.getElementById('welcomeDeptCustom').classList.add('hidden');
+      document.getElementById('welcomeModal').classList.remove('hidden');
+    }
+
+    function updateTopBar() {
+      document.getElementById('btnUserBadge').textContent = `แผนก/ส่วน: ${currentUser || 'ยังไม่ระบุ'}`;
+      const admBtn = document.getElementById('btnAdminToggle');
+      admBtn.textContent = isAdmin ? '🔓 โหมด Admin (เปิด)' : 'โหมด Admin';
+      admBtn.style.background = isAdmin ? '#059669' : '#1e293b';
+    }
+
+    function toggleAdmin() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateTopBar();
+        renderLogs();
+        renderCatalog();
+        return;
+      }
+      const pwd = prompt('กรอกรหัสผ่านโหมด Admin (ค่าเริ่มต้น: 1234):');
+      if (pwd === '1234' || pwd === ACCESS_KEY) {
+        isAdmin = true;
+        updateTopBar();
+        renderLogs();
+        renderCatalog();
+      } else if (pwd !== null) {
+        alert('รหัสผ่านไม่ถูกต้อง');
+      }
+    }
+
+    // =========================================================================
+    // 6. การเชื่อมต่อ Google Apps Script API
+    // =========================================================================
+    async function callServer(action, payload = {}) {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('วางลิงก์')) {
+        throw new Error('กรุณาวางลิงก์ GAS_WEB_APP_URL (/exec) ในโค้ด index.html ก่อนใช้งาน');
+      }
       const res = await fetch(GAS_WEB_APP_URL, {
         method: 'POST',
         redirect: 'follow',
@@ -536,548 +815,5 @@ async function callServer(action, payload = {}, retries = 2) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, key: ACCESS_KEY, ...payload })
       });
-      if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
       const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
-      return data;
-    } catch (err) {
-      lastErr = err;
-      if (i < retries) await new Promise(r => setTimeout(r, 800));
-    }
-  }
-  throw lastErr;
-}
-
-function setBanner(type, html) {
-  const el = document.getElementById('syncBanner');
-  el.className = 'banner no-print ' + (type === 'ok' ? 'b-ok' : type === 'err' ? 'b-err' : 'b-load');
-  el.innerHTML = html;
-}
-
-function mergeCatalog(serverCatalog) {
-  const merged = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
-  if (serverCatalog && typeof serverCatalog === 'object') {
-    Object.keys(serverCatalog).forEach(sc => {
-      const base = merged[sc] || [];
-      const extra = Array.isArray(serverCatalog[sc]) ? serverCatalog[sc] : [];
-      merged[sc] = Array.from(new Set([...extra, ...base]));
-    });
-  }
-  return merged;
-}
-
-function initSelects() {
-  const fill = (id, arr, firstOpt) => {
-    const el = document.getElementById(id);
-    el.innerHTML = (firstOpt ? `<option value="${firstOpt[0]}">${firstOpt[1]}</option>` : '') +
-      arr.map(x => typeof x === 'string' ? `<option value="${x}">${x}</option>` : `<option value="${x.id}">${x.name}</option>`).join('');
-  };
-  fill('selScheme', SCHEMES, ['ALL', 'ทุกสิทธิ์การรักษา (9 สิทธิ์)']);
-  fill('fScheme', SCHEMES);
-  fill('eScheme', SCHEMES);
-  fill('catScheme', SCHEMES);
-  fill('fChannel', CHANNELS, ['', '-- เลือกช่องทาง --']);
-  fill('eChannel', CHANNELS, ['', '-- เลือกช่องทาง --']);
-  fill('fCause', CAUSE_TYPES, ['', '-- เลือกต้นเหตุ --']);
-  fill('eCause', CAUSE_TYPES, ['', '-- เลือกต้นเหตุ --']);
-  fill('fDept', DEPARTMENTS, ['', '-- เลือกหน่วยงาน --']);
-  fill('eDept', DEPARTMENTS, ['', '-- เลือกหน่วยงาน --']);
-  fill('fStatus', STATUSES);
-  fill('eStatus', STATUSES);
-  document.getElementById('fDate').value = todayStr();
-  document.getElementById('fRecorder').value = currentUser;
-  document.getElementById('welcomeDeptInput').value = currentUser;
-  updateTopBar();
-  updateIssueDatalist();
-}
-
-function updateTopBar() {
-  document.getElementById('btnUser').textContent = 'แผนก/ส่วน: ' + (currentUser || 'ยังไม่ระบุ (คลิกตั้งค่า)');
-  const bAdm = document.getElementById('btnAdmin');
-  bAdm.textContent = isAdmin ? '👑 โหมด Admin (คลิกออก)' : 'โหมด Admin';
-  bAdm.className = 'btn-admin' + (isAdmin ? ' on' : '');
-}
-
-function changeUser() {
-  document.getElementById('welcomeDeptInput').value = currentUser;
-  document.getElementById('welcomeModal').classList.remove('hidden');
-}
-
-function toggleAdmin() {
-  if (isAdmin) {
-    isAdmin = false;
-    sessionStorage.removeItem('billing_admin_mode');
-    updateTopBar();
-    renderAll();
-    return;
-  }
-  const p = prompt('กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin PIN):');
-  if (p === null) return;
-  if (p.trim() === ADMIN_PIN) {
-    isAdmin = true;
-    sessionStorage.setItem('billing_admin_mode', '1');
-    alert('เข้าสู่โหมด Admin เรียบร้อยแล้ว');
-    updateTopBar();
-    renderAll();
-  } else {
-    alert('รหัสผ่าน Admin ไม่ถูกต้อง');
-  }
-}
-
-function switchTab(tab) {
-  activeTab = tab;
-  ['dashboard', 'add', 'logs', 'report', 'catalog', 'audit'].forEach(t => {
-    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-  });
-  document.querySelectorAll('.tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-  document.getElementById('filterCard').classList.toggle('hidden', !['dashboard', 'logs', 'report'].includes(tab));
-  if (tab === 'report') renderReport();
-  if (tab === 'catalog') renderCatalog();
-  if (tab === 'audit') loadAudit();
-}
-
-function printCurrentReport() {
-  if (activeTab !== 'report') {
-    switchTab('report');
-  }
-  setTimeout(() => window.print(), 150);
-}
-
-function updateIssueDatalist() {
-  const sc = document.getElementById('fScheme').value;
-  const list = catalog[sc] || [];
-  document.getElementById('issueList').innerHTML = list.map(i => `<option value="${i.replace(/"/g, '&quot;')}">`).join('');
-  const hint = document.getElementById('issueCountHint');
-  if (hint) hint.textContent = `(มีหัวข้อแนะนำ ${list.length} รายการ)`;
-}
-
-function toggleAddSolution() {
-  document.getElementById('addSolBox').classList.toggle('hidden', !isClosed(document.getElementById('fStatus').value));
-}
-
-function toggleEditSolution() {
-  document.getElementById('editSolBox').classList.toggle('hidden', !isClosed(document.getElementById('eStatus').value));
-}
-
-async function loadData() {
-  setBanner('load', 'กำลังเชื่อมต่อฐานข้อมูล Google Sheets...');
-  try {
-    const d = await callServer('list');
-    records = d.records || [];
-    catalog = mergeCatalog(d.catalog);
-    setBanner('ok', `● เชื่อมต่อฐานข้อมูล Google Sheets เรียบร้อยแล้ว (ข้อมูลทั้งหมด ${records.length} รายการ)`);
-    renderAll();
-  } catch (err) {
-    setBanner('err', `
-      <span>เชื่อมต่อไม่สำเร็จ (${err.message}) — หากใช้ Chrome แนะนำให้ลองเปิดผ่านโหมดไม่ระบุตัวตน (Ctrl+Shift+N) หรือปิดส่วนขยายบล็อกโฆษณา</span>
-      <span style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn-gray" onclick="loadData()">ลองใหม่</button>
-      </span>
-    `);
-  }
-}
-
-function normalizeDateStr(d) {
-  const s = String(d || '').trim();
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (m) {
-    let y = Number(m[1]);
-    if (y > 2400) y -= 543;
-    return `${y}-${m[2]}-${m[3]}`;
-  }
-  return s;
-}
-
-function resetFilters() {
-  document.getElementById('selMonth').value = 'ALL';
-  document.getElementById('selScheme').value = 'ALL';
-  if (document.getElementById('txtSearch')) document.getElementById('txtSearch').value = '';
-  if (document.getElementById('selStatus')) document.getElementById('selStatus').value = 'ALL';
-  renderAll();
-}
-
-function getFilteredRecords() {
-  const m = document.getElementById('selMonth').value;
-  const sc = document.getElementById('selScheme').value;
-  return records.filter(r => {
-    const nd = normalizeDateStr(r.date);
-    return (m === 'ALL' || nd.startsWith(m)) && (sc === 'ALL' || r.schemeId === sc);
-  });
-}
-
-function renderAll() {
-  document.getElementById('tabCount').textContent = records.length;
-  const curM = todayStr().slice(0, 7);
-  const months = Array.from(new Set([curM, ...records.map(r => normalizeDateStr(r.date).slice(0, 7)).filter(x => /^\d{4}-\d{2}$/.test(x))])).sort().reverse();
-  const selM = document.getElementById('selMonth');
-  const prevVal = selM.value || 'ALL';
-  selM.innerHTML = `<option value="ALL">ทุกเดือนทั้งหมด</option>` + months.map(m => `<option value="${m}">ประจำเดือน ${formatThaiMonth(m)}</option>`).join('');
-  selM.value = months.includes(prevVal) || prevVal === 'ALL' ? prevVal : 'ALL';
-
-  updateIssueDatalist();
-  renderDashboard();
-  renderLogs();
-  if (activeTab === 'report') renderReport();
-  if (activeTab === 'catalog') renderCatalog();
-}
-
-function renderDashboard() {
-  const list = getFilteredRecords();
-  const total = list.length;
-  const amt = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  const solved = list.filter(r => r.status === 'แก้ไขแล้ว').length;
-  const uncol = list.filter(r => r.status === 'ปิดเคส/เรียกเก็บไม่ได้').length;
-  const pending = total - solved - uncol;
-  const rate = total ? Math.round(solved / total * 100) : 0;
-
-  document.getElementById('kpiGrid').innerHTML = `
-    <div class="card" style="margin:0"><div style="color:#64748b">จำนวนปัญหาทั้งหมด</div><div class="kpi-num">${total} เคส</div></div>
-    <div class="card" style="margin:0"><div style="color:#64748b">มูลค่าผลกระทบ</div><div class="kpi-num" style="color:#e11d48">${amt.toLocaleString()} บาท</div></div>
-    <div class="card" style="margin:0"><div style="color:#64748b">อัตราแก้ไขสำเร็จ</div><div class="kpi-num" style="color:#059669">${rate}% (${solved} เคส)</div></div>
-    <div class="card" style="margin:0"><div style="color:#64748b">เคสคงค้าง</div><div class="kpi-num" style="color:#d97706">${pending} เคส</div></div>
-  `;
-
-  const bySc = SCHEMES.map(s => {
-    const items = list.filter(r => r.schemeId === s.id);
-    return { ...s, count: items.length, amount: items.reduce((a, r) => a + (Number(r.amount) || 0), 0) };
-  }).sort((a, b) => b.count - a.count);
-  const maxC = Math.max(1, ...bySc.map(x => x.count));
-
-  document.getElementById('schemeBars').innerHTML = bySc.map(s => `
-    <div style="margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <strong>${s.name}</strong><span>${s.count} เคส · ${s.amount.toLocaleString()} บาท</span>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${s.count ? Math.max(4, Math.round(s.count / maxC * 100)) : 0}%;background:${s.color}"></div></div>
-    </div>
-  `).join('');
-
-  const map = {};
-  list.forEach(r => {
-    if (!map[r.issue]) map[r.issue] = { issue: r.issue, count: 0, amount: 0 };
-    map[r.issue].count++;
-    map[r.issue].amount += Number(r.amount) || 0;
-  });
-  const top5 = Object.values(map).sort((a, b) => b.count - a.count).slice(0, 5);
-  document.getElementById('topIssuesBox').innerHTML = top5.length === 0
-    ? '<p style="color:#94a3b8;text-align:center;padding:24px 0;">ยังไม่มีข้อมูลในรอบที่เลือก</p>'
-    : top5.map((t, i) => `
-      <div style="padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:8px;">
-        <div style="font-weight:600">${i + 1}. ${t.issue}</div>
-        <div style="font-size:12px;color:#0284c7;margin-top:4px;">พบ ${t.count} เคส · ผลกระทบ ${t.amount.toLocaleString()} บาท</div>
-      </div>
-    `).join('');
-
-  const mLabel = formatThaiMonth(document.getElementById('selMonth').value);
-  const sumLines = [
-    `รายงานสรุปปัญหาการเรียกเก็บค่ารักษาพยาบาล (${mLabel})`,
-    `• จำนวนปัญหาทั้งหมด: ${total} เคส`,
-    `• มูลค่าผลกระทบ: ${amt.toLocaleString()} บาท`,
-    `• แก้ไขแล้ว ${solved} เคส (${rate}%) | ปิดเคส ${uncol} เคส | คงค้าง ${pending} เคส`,
-    bySc[0] && bySc[0].count > 0 ? `• สิทธิ์ที่พบปัญหามากสุด: ${bySc[0].name} (${bySc[0].count} เคส)` : '',
-    top5[0] ? `• ปัญหาอันดับ 1: ${top5[0].issue} (${top5[0].count} เคส)` : ''
-  ].filter(Boolean).join('\n');
-  document.getElementById('summaryBox').textContent = sumLines;
-}
-
-function renderReport() {
-  const list = getFilteredRecords();
-  const mVal = document.getElementById('selMonth').value;
-  const scVal = document.getElementById('selScheme').value;
-  const scName = scVal === 'ALL' ? 'ทุกสิทธิ์การรักษา (9 สิทธิ์)' : (SCHEMES.find(s => s.id === scVal)?.name || scVal);
-
-  document.getElementById('repTitle').textContent = `รายงานสรุปปัญหาการเรียกเก็บค่ารักษาพยาบาล — ${formatThaiMonth(mVal)}`;
-  document.getElementById('repSub').textContent = `ขอบเขตสิทธิ์: ${scName} | วันที่ออกรายงาน: ${formatThaiDate(todayStr())}`;
-  document.getElementById('repSignDept').textContent = currentUser || '............................................';
-  document.getElementById('repPrintDate').textContent = `วันที่ ${formatThaiDate(todayStr())}`;
-
-  const total = list.length;
-  const amt = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  const solved = list.filter(r => r.status === 'แก้ไขแล้ว').length;
-  const pending = list.filter(r => !isClosed(r.status)).length;
-  const rate = total ? Math.round(solved / total * 100) : 0;
-
-  document.getElementById('repKpiGrid').innerHTML = `
-    <div class="card" style="margin:0"><div style="color:#64748b">จำนวนเคสทั้งหมด</div><div class="kpi-num">${total} เคส</div></div>
-    <div class="card" style="margin:0"><div style="color:#64748b">มูลค่าผลกระทบรวม</div><div class="kpi-num" style="color:#e11d48">${amt.toLocaleString()} บาท</div></div>
-    <div class="card" style="margin:0"><div style="color:#64748b">แก้ไขสำเร็จ</div><div class="kpi-num" style="color:#059669">${solved} เคส (${rate}%)</div></div>
-    <div class="card" style="margin:0"><div style="color:#64748b">อยู่ระหว่างดำเนินการ</div><div class="kpi-num" style="color:#d97706">${pending} เคส</div></div>
-  `;
-
-  const renderGroupHTML = (rows) => {
-    if (!rows.length) return '<div style="color:#94a3b8;font-size:12px;">ไม่มีข้อมูล</div>';
-    return rows.map(r => {
-      const pct = total ? Math.round(r.count / total * 100) : 0;
-      return `<div style="margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;">
-          <span>${r.label}</span><strong>${r.count} เคส (${pct}%) · ${r.amount.toLocaleString()} บ.</strong>
-        </div>
-        <div class="bar-bg" style="height:6px;"><div class="bar-fill" style="width:${pct}%"></div></div>
-      </div>`;
-    }).join('');
-  };
-
-  const groupBy = (fn) => {
-    const m = {};
-    list.forEach(r => {
-      const k = fn(r) || 'ไม่ระบุ';
-      if (!m[k]) m[k] = { label: k, count: 0, amount: 0 };
-      m[k].count++;
-      m[k].amount += Number(r.amount) || 0;
-    });
-    return Object.values(m).sort((a, b) => b.count - a.count);
-  };
-
-  document.getElementById('repByScheme').innerHTML = renderGroupHTML(groupBy(r => SCHEMES.find(s => s.id === r.schemeId)?.short || r.schemeId));
-  document.getElementById('repByCause').innerHTML = renderGroupHTML(groupBy(r => r.causeType));
-  document.getElementById('repByDept').innerHTML = renderGroupHTML(groupBy(r => r.dept));
-  document.getElementById('repByRecorder').innerHTML = renderGroupHTML(groupBy(r => r.recorder));
-
-  document.getElementById('repTableBody').innerHTML = list.length === 0
-    ? '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">ไม่มีรายการปัญหาในรอบที่เลือก</td></tr>'
-    : list.map(r => {
-      const sc = SCHEMES.find(s => s.id === r.schemeId)?.short || r.schemeId;
-      return `<tr>
-        <td>${r.date}</td>
-        <td><strong>${sc}</strong><br><span style="font-size:11px;color:#475569;">HN: ${r.hn || '-'}</span></td>
-        <td>
-          <strong>${r.issue}</strong>
-          ${r.note ? `<div style="font-size:11px;color:#475569;">หมายเหตุ: ${r.note}</div>` : ''}
-          ${r.solution ? `<div style="font-size:11px;color:#047757;">แนวทางแก้ไข: ${r.solution}</div>` : ''}
-        </td>
-        <td style="text-align:right;">${Number(r.amount || 0).toLocaleString()}</td>
-        <td>${r.status}</td>
-      </tr>`;
-    }).join('');
-}
-
-function copySummary() {
-  navigator.clipboard?.writeText(document.getElementById('summaryBox').textContent);
-  alert('คัดลอกข้อความสรุปเรียบร้อยแล้ว');
-}
-
-function canEdit(rec) {
-  if (isAdmin) return true;
-  return currentUser && rec.recorder && currentUser.toLowerCase() === String(rec.recorder).trim().toLowerCase();
-}
-
-function renderLogs() {
-  const q = document.getElementById('txtSearch').value.trim().toLowerCase();
-  const st = document.getElementById('selStatus').value;
-  const list = getFilteredRecords().filter(r => {
-    if (st !== 'ALL' && r.status !== st) return false;
-    if (!q) return true;
-    return [r.issue, r.hn, r.recorder, r.note, r.channel, r.schemeId].join(' ').toLowerCase().includes(q);
-  });
-
-  document.getElementById('logsBody').innerHTML = list.length === 0
-    ? `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:30px;">ไม่พบรายการข้อมูลตามเงื่อนไขที่กรอง ${records.length > 0 ? `<br><button class="btn-blue" style="margin-top:8px;" onclick="resetFilters()">แสดงข้อมูลทั้งหมด (${records.length} รายการ)</button>` : ''}</td></tr>`
-    : list.map(r => {
-      const sc = SCHEMES.find(s => s.id === r.schemeId) || { short: r.schemeId, color: '#64748b' };
-      const ok = canEdit(r);
-      return `<tr>
-        <td><strong>${r.date}</strong><br><span style="color:#64748b;font-size:12px;">HN: ${r.hn || '-'} | แผนก/ส่วน: ${r.recorder || '-'}</span></td>
-        <td><span class="badge" style="background:${sc.color};color:#fff;">${sc.short}</span><br><span style="font-size:12px;color:#64748b;">${r.channel || ''}</span></td>
-        <td><strong>${r.issue}</strong>${r.note ? `<br><span style="font-size:12px;color:#64748b;">หมายเหตุ: ${r.note}</span>` : ''}</td>
-        <td><strong>${Number(r.amount || 0).toLocaleString()}</strong></td>
-        <td><span class="badge" style="background:#f1f5f9;color:#334155;">${r.status}</span></td>
-        <td class="no-print">
-          ${ok ? `<button class="btn-blue" style="padding:4px 8px;font-size:12px;" onclick="openEdit('${r.id}')">แก้ไข</button>` : '<span style="color:#94a3b8;font-size:12px;">เฉพาะแผนกผู้บันทึก</span>'}
-          ${isAdmin ? ` <button class="btn-red" onclick="deleteRec('${r.id}')">ลบ</button>` : ''}
-        </td>
-      </tr>`;
-    }).join('');
-}
-
-async function submitAdd(e) {
-  e.preventDefault();
-  const recorder = document.getElementById('fRecorder').value.trim();
-  if (!recorder) return alert('กรุณาระบุแผนก/ส่วนที่รายงาน');
-  currentUser = recorder;
-  localStorage.setItem('billing_recorder', currentUser);
-  updateTopBar();
-
-  const st = document.getElementById('fStatus').value;
-  const sol = document.getElementById('fSolution').value.trim();
-  if (isClosed(st) && !sol) return alert('กรุณาระบุวิธีแก้ไข / เหตุผลการปิดเคส');
-
-  const schemeId = document.getElementById('fScheme').value;
-  const issueText = document.getElementById('fIssue').value.trim();
-  const shouldSaveCat = document.getElementById('fSaveToCatalog').checked;
-
-  const isNewIssue = issueText && !(catalog[schemeId] || []).includes(issueText);
-  if (isNewIssue && shouldSaveCat) {
-    catalog[schemeId] = [issueText, ...(catalog[schemeId] || [])];
-  }
-
-  const rec = {
-    id: 'REC-' + Date.now().toString(36).toUpperCase(),
-    date: document.getElementById('fDate').value,
-    schemeId,
-    issue: issueText,
-    channel: document.getElementById('fChannel').value,
-    hn: document.getElementById('fHn').value.trim() || '-',
-    amount: Number(document.getElementById('fAmount').value) || 0,
-    status: st,
-    note: document.getElementById('fNote').value.trim(),
-    recorder,
-    causeType: document.getElementById('fCause').value,
-    dept: document.getElementById('fDept').value,
-    resolvedDate: isClosed(st) ? todayStr() : '',
-    resolvedBy: isClosed(st) ? recorder : '',
-    solution: isClosed(st) ? sol : '',
-    createdAt: new Date().toISOString()
-  };
-
-  records.unshift(rec);
-  renderAll();
-  switchTab('logs');
-  document.getElementById('fIssue').value = '';
-  document.getElementById('fHn').value = '';
-  document.getElementById('fAmount').value = '';
-  document.getElementById('fNote').value = '';
-  document.getElementById('fSolution').value = '';
-
-  try {
-    await callServer('add', { record: rec, actor: recorder });
-    if (isNewIssue && shouldSaveCat) {
-      await callServer('catalogAdd', { schemeId, text: issueText, actor: recorder });
-    }
-    setBanner('ok', '● บันทึกข้อมูลรายการ ' + rec.id + ' ลง Google Sheets เรียบร้อยแล้ว');
-  } catch (err) {
-    setBanner('err', 'บันทึกไม่สำเร็จ: ' + err.message);
-  }
-}
-
-function openEdit(id) {
-  const r = records.find(x => x.id === id);
-  if (!r || !canEdit(r)) return;
-  document.getElementById('eId').value = r.id;
-  document.getElementById('editTitle').textContent = 'แก้ไขรายการ ' + r.id + ' (แผนก/ส่วน: ' + (r.recorder || '-') + ')';
-  document.getElementById('eDate').value = r.date || '';
-  document.getElementById('eScheme').value = r.schemeId || 'UC';
-  document.getElementById('eIssue').value = r.issue || '';
-  document.getElementById('eChannel').value = r.channel || '';
-  document.getElementById('eHn').value = r.hn || '';
-  document.getElementById('eAmount').value = r.amount || 0;
-  document.getElementById('eCause').value = r.causeType || '';
-  document.getElementById('eDept').value = r.dept || '';
-  document.getElementById('eStatus').value = r.status || 'รอตรวจสอบ';
-  document.getElementById('eNote').value = r.note || '';
-  document.getElementById('eResDate').value = r.resolvedDate || todayStr();
-  document.getElementById('eResBy').value = r.resolvedBy || currentUser;
-  document.getElementById('eSolution').value = r.solution || '';
-  toggleEditSolution();
-  document.getElementById('editModal').classList.remove('hidden');
-}
-
-function closeEdit() { document.getElementById('editModal').classList.add('hidden'); }
-
-async function saveEdit() {
-  const id = document.getElementById('eId').value;
-  const idx = records.findIndex(x => x.id === id);
-  if (idx < 0) return;
-  const st = document.getElementById('eStatus').value;
-  const sol = document.getElementById('eSolution').value.trim();
-  if (isClosed(st) && !sol) return alert('กรุณาระบุวิธีแก้ไข / เหตุผลปิดเคส');
-
-  const updated = {
-    ...records[idx],
-    date: document.getElementById('eDate').value,
-    schemeId: document.getElementById('eScheme').value,
-    issue: document.getElementById('eIssue').value.trim(),
-    channel: document.getElementById('eChannel').value,
-    hn: document.getElementById('eHn').value.trim() || '-',
-    amount: Number(document.getElementById('eAmount').value) || 0,
-    causeType: document.getElementById('eCause').value,
-    dept: document.getElementById('eDept').value,
-    status: st,
-    note: document.getElementById('eNote').value.trim(),
-    resolvedDate: isClosed(st) ? document.getElementById('eResDate').value : '',
-    resolvedBy: isClosed(st) ? document.getElementById('eResBy').value.trim() : '',
-    solution: isClosed(st) ? sol : ''
-  };
-  records[idx] = updated;
-  closeEdit();
-  renderAll();
-  try {
-    await callServer('edit', { record: updated, actor: currentUser || 'Admin', ...(isAdmin ? { adminPin: ADMIN_PIN } : {}) });
-    setBanner('ok', '● บันทึกการแก้ไขรายการ ' + id + ' เรียบร้อยแล้ว');
-  } catch (err) {
-    setBanner('err', 'แก้ไขไม่สำเร็จ: ' + err.message);
-  }
-}
-
-async function deleteRec(id) {
-  if (!isAdmin) return;
-  if (!confirm('ยืนยันการลบรายการ ' + id + ' ใช่หรือไม่?')) return;
-  records = records.filter(r => r.id !== id);
-  renderAll();
-  try {
-    await callServer('delete', { id, adminPin: ADMIN_PIN, actor: currentUser || 'Admin' });
-    setBanner('ok', '● ลบรายการ ' + id + ' เรียบร้อยแล้ว');
-  } catch (err) {
-    setBanner('err', 'ลบไม่สำเร็จ: ' + err.message);
-  }
-}
-
-function renderCatalog() {
-  const sc = document.getElementById('catScheme').value;
-  const list = catalog[sc] || [];
-  document.getElementById('catList').innerHTML = list.map((txt, i) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:6px;">
-      <span>${i + 1}. ${txt}</span>
-      ${isAdmin ? `<button class="btn-red" onclick="delCatalogItem('${sc}', ${i})">ลบ</button>` : ''}
-    </div>
-  `).join('');
-}
-
-async function addCatalogItem() {
-  const sc = document.getElementById('catScheme').value;
-  const txt = document.getElementById('newCatText').value.trim();
-  if (!txt) return;
-  if (!(catalog[sc] || []).includes(txt)) {
-    catalog[sc] = [txt, ...(catalog[sc] || [])];
-  }
-  document.getElementById('newCatText').value = '';
-  renderCatalog();
-  updateIssueDatalist();
-  try { await callServer('catalogAdd', { schemeId: sc, text: txt, actor: currentUser }); } catch (e) {}
-}
-
-async function delCatalogItem(sc, idx) {
-  if (!isAdmin) return;
-  const removed = catalog[sc].splice(idx, 1)[0];
-  renderCatalog();
-  updateIssueDatalist();
-  try { await callServer('catalogDelete', { schemeId: sc, text: removed, adminPin: ADMIN_PIN, actor: currentUser || 'Admin' }); } catch (e) {}
-}
-
-async function loadAudit() {
-  try {
-    const d = await callServer('audit');
-    const rows = d.rows || [];
-    document.getElementById('auditBody').innerHTML = rows.length === 0
-      ? '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">ยังไม่มีประวัติการแก้ไข</td></tr>'
-      : rows.map(a => `<tr><td>${a.time}</td><td>${a.action}</td><td>${a.id}</td><td>${a.actor || '-'}</td><td>${a.detail || ''}</td></tr>`).join('');
-  } catch (err) {
-    document.getElementById('auditBody').innerHTML = `<tr><td colspan="5" style="color:#b91c1c;">โหลดประวัติไม่สำเร็จ: ${err.message}</td></tr>`;
-  }
-}
-
-function exportCSV() {
-  const headers = ['รหัสเคส', 'วันที่', 'สิทธิ์การรักษา', 'ปัญหาที่พบ', 'ช่องทาง', 'HN', 'แผนก/ส่วนที่รายงาน', 'มูลค่า(บาท)', 'สถานะ', 'หมายเหตุ', 'ต้นเหตุ', 'หน่วยงาน', 'วิธีแก้ไข'];
-  const q = v => `"${String(v || '').replace(/"/g, '""')}"`;
-  const rows = getFilteredRecords().map(r => [r.id, r.date, r.schemeId, q(r.issue), q(r.channel), q(r.hn), q(r.recorder), r.amount, r.status, q(r.note), q(r.causeType), q(r.dept), q(r.solution)].join(','));
-  const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'billing-issues.csv';
-  a.click();
-}
-
-initSelects();
-loadData();
-</script>
-</body>
-</html>
+      if (!data.ok) throw
