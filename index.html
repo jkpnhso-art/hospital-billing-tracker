@@ -34,10 +34,7 @@
       padding: 14px 20px 0;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
     }
-    .topbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-    }
+    .topbar-inner { max-width: 1280px; margin: 0 auto; }
     .topbar-row {
       display: flex;
       flex-wrap: wrap;
@@ -299,7 +296,7 @@
       <button class="btn-sm btn-gray" onclick="loadData()">รีเฟรชข้อมูล</button>
     </div>
 
-    <!-- Global Filter Bar (Dashboard & Logs) -->
+    <!-- Global Filter Bar (Dashboard & Logs & Report) -->
     <div id="globalFilterBar" class="card no-print" style="padding:12px 16px;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;">
@@ -611,7 +608,10 @@
     <!-- TAB 6: AUDIT LOG -->
     <section id="view-audit" class="hidden">
       <div class="card">
-        <h3 style="margin:0 0 12px;">ประวัติการบันทึกและปรับปรุงสถานะ</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">ประวัติการบันทึกและปรับปรุงสถานะ (จากชีต Audit)</h3>
+          <button class="btn-gray btn-sm" onclick="loadAuditFromServer()">รีเฟรชประวัติ</button>
+        </div>
         <div id="auditList"></div>
       </div>
     </section>
@@ -619,10 +619,11 @@
 
   <script>
     // =========================================================================
-    // 1. ตั้งค่าการเชื่อมต่อ Google Apps Script Web App (วางลิงก์ /exec ตัวล่าสุดตรงนี้)
+    // 1. ตั้งค่าการเชื่อมต่อตรงกับไฟล์ รหัส.gs บน Google Apps Script
     // =========================================================================
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoZYgqDgoL_l5OM-KGL64_qKcxG1JsPR0Bd_lyFXYqxwNiLffVkaMq8taaAhXiSswH/exec';
     const ACCESS_KEY = 'cash_11490';
+    const ADMIN_PIN_VALUE = '2569';
 
     // =========================================================================
     // 2. ข้อมูลสิทธิ์การรักษาทั้ง 9 สิทธิ์ และฐานหัวข้อปัญหาเบื้องต้น
@@ -701,6 +702,7 @@
     // =========================================================================
     let records = [];
     let catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+    let auditRows = [];
     let currentUser = '';
     let isAdmin = false;
     let activeTab = 'dashboard';
@@ -714,6 +716,14 @@
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function nowDateTimeStr() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${todayStr()} ${hh}:${mi}:${ss}`;
     }
 
     function normalizeDateStr(d) {
@@ -790,8 +800,8 @@
         renderCatalog();
         return;
       }
-      const pwd = prompt('กรอกรหัสผ่านโหมด Admin (ค่าเริ่มต้น: 1234):');
-      if (pwd === '2569' || pwd === ACCESS_KEY) {
+      const pwd = prompt('กรอกรหัสผ่านโหมด Admin (2569):');
+      if (pwd === ADMIN_PIN_VALUE || pwd === ACCESS_KEY) {
         isAdmin = true;
         updateTopBar();
         renderLogs();
@@ -802,18 +812,22 @@
     }
 
     // =========================================================================
-    // 6. การเชื่อมต่อ Google Apps Script API
+    // 6. การเชื่อมต่อ Google Apps Script API (ใช้คำสั่งตรงตามไฟล์ รหัส.gs)
     // =========================================================================
     async function callServer(action, payload = {}) {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('วางลิงก์')) {
-        throw new Error('กรุณาวางลิงก์ GAS_WEB_APP_URL (/exec) ในโค้ด index.html ก่อนใช้งาน');
-      }
+      const bodyObj = {
+        action,
+        key: ACCESS_KEY,
+        actor: currentUser || (isAdmin ? 'Admin' : 'ผู้ใช้งาน'),
+        adminPin: isAdmin ? ADMIN_PIN_VALUE : '',
+        ...payload
+      };
       const res = await fetch(GAS_WEB_APP_URL, {
         method: 'POST',
         redirect: 'follow',
         credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, key: ACCESS_KEY, ...payload })
+        body: JSON.stringify(bodyObj)
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
@@ -827,7 +841,7 @@
       stText.textContent = '⏳ กำลังดึงข้อมูลล่าสุดจาก Google Sheets...';
 
       try {
-        const data = await callServer('getAll');
+        const data = await callServer('list');
         records = Array.isArray(data.records) ? data.records : [];
         catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
         if (data.catalog && typeof data.catalog === 'object') {
@@ -892,7 +906,10 @@
       const schemeId = document.getElementById('fScheme').value;
       const issueText = document.getElementById('fIssue').value.trim();
       const saveCat = document.getElementById('fSaveToCatalog').checked;
+      const recorderName = document.getElementById('fRecorder').value.trim() || currentUser || 'ไม่ระบุ';
+      const stVal = document.getElementById('fStatus').value;
 
+      // โครงสร้างคอลัมน์ตรงตาม REC_HEAD ใน รหัส.gs
       const newRec = {
         id: 'REC-' + Date.now(),
         date: document.getElementById('fDate').value || todayStr(),
@@ -901,18 +918,23 @@
         channel: document.getElementById('fChannel').value,
         hn: document.getElementById('fHn').value.trim(),
         amount: Number(document.getElementById('fAmount').value) || 0,
-        cause: document.getElementById('fCause').value,
-        dept: document.getElementById('fDept').value,
-        status: document.getElementById('fStatus').value,
+        status: stVal,
         note: document.getElementById('fNote').value.trim(),
-        recorder: document.getElementById('fRecorder').value.trim() || currentUser || 'ไม่ระบุ'
+        recorder: recorderName,
+        causeType: document.getElementById('fCause').value,
+        dept: document.getElementById('fDept').value,
+        resolvedDate: stVal === 'แก้ไขสำเร็จ' ? todayStr() : '',
+        resolvedBy: stVal === 'แก้ไขสำเร็จ' ? recorderName : '',
+        solution: '',
+        createdAt: nowDateTimeStr()
       };
 
       try {
-        await callServer('add', { record: newRec, saveToCatalog: saveCat });
+        await callServer('add', { record: newRec, actor: recorderName });
         if (saveCat && issueText && !(catalog[schemeId] || []).includes(issueText)) {
           if (!catalog[schemeId]) catalog[schemeId] = [];
           catalog[schemeId].push(issueText);
+          await callServer('catalogAdd', { schemeId, text: issueText, actor: recorderName });
         }
         document.getElementById('fIssue').value = '';
         document.getElementById('fIssueSelect').value = '';
@@ -964,7 +986,6 @@
       renderLogs();
       if (activeTab === 'report') renderReport();
       if (activeTab === 'catalog') renderCatalog();
-      if (activeTab === 'audit') renderAudit();
     }
 
     function renderDashboard() {
@@ -1067,10 +1088,17 @@
     }
 
     async function changeRecordStatus(id, newStatus) {
+      const target = records.find(r => r.id === id);
+      if (!target) return;
+      const updated = {
+        ...target,
+        status: newStatus,
+        resolvedDate: newStatus === 'แก้ไขสำเร็จ' ? todayStr() : target.resolvedDate,
+        resolvedBy: newStatus === 'แก้ไขสำเร็จ' ? (currentUser || 'Admin') : target.resolvedBy
+      };
       try {
-        await callServer('updateStatus', { id, status: newStatus, updater: currentUser || 'ผู้ใช้งาน' });
-        const target = records.find(r => r.id === id);
-        if (target) target.status = newStatus;
+        await callServer('edit', { record: updated, actor: currentUser || (isAdmin ? 'Admin' : '') });
+        Object.assign(target, updated);
         renderAll();
       } catch (err) {
         alert('อัปเดตสถานะไม่สำเร็จ: ' + err.message);
@@ -1081,7 +1109,7 @@
     async function deleteRecord(id) {
       if (!confirm('ยืนยันการลบรายการนี้ใช่หรือไม่?')) return;
       try {
-        await callServer('delete', { id });
+        await callServer('delete', { id, detail: 'ลบรายการผ่านหน้าเว็บ' });
         records = records.filter(r => r.id !== id);
         renderAll();
       } catch (err) {
@@ -1126,7 +1154,7 @@
         return entries.length ? entries.map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e2e8f0;"><span>${k}</span><strong>${v} เคส</strong></div>`).join('') : '<div style="color:#94a3b8;">ไม่มีข้อมูล</div>';
       };
 
-      document.getElementById('repByCause').innerHTML = groupBy('cause');
+      document.getElementById('repByCause').innerHTML = groupBy('causeType');
       document.getElementById('repByDept').innerHTML = groupBy('dept');
       document.getElementById('repByRecorder').innerHTML = groupBy('recorder');
 
@@ -1162,25 +1190,37 @@
       renderCatalog();
       updateIssueDatalist();
       try {
-        await callServer('addCatalog', { schemeId: sc, text: txt });
+        await callServer('catalogAdd', { schemeId: sc, text: txt });
       } catch (e) { }
     }
 
-    function removeCatalogItem(sc, idx) {
+    async function removeCatalogItem(sc, idx) {
       if (!confirm('ลบหัวข้อปัญหานี้ออกจากรายการแนะนำ?')) return;
+      const removedText = catalog[sc][idx];
       catalog[sc].splice(idx, 1);
       renderCatalog();
       updateIssueDatalist();
+      try {
+        await callServer('catalogDelete', { schemeId: sc, text: removedText });
+      } catch (e) { }
     }
 
-    function renderAudit() {
-      document.getElementById('auditList').innerHTML = records.length === 0
-        ? `<div style="color:#94a3b8;text-align:center;padding:24px;">ยังไม่มีประวัติการบันทึกข้อมูล</div>`
-        : records.slice(0, 30).map(r => `
-          <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;">
-            <strong>${formatThaiDate(r.date)}</strong> • [${getSchemeObj(r.schemeId).short}] ${r.issue}
-            <span style="color:#64748b;">(โดย: ${r.recorder || '-'} | สถานะปัจจุบัน: ${r.status})</span>
-          </div>`).join('');
+    async function loadAuditFromServer() {
+      const box = document.getElementById('auditList');
+      box.innerHTML = `<div style="color:#64748b;text-align:center;padding:20px;">⏳ กำลังโหลดประวัติจาก Google Sheets...</div>`;
+      try {
+        const res = await callServer('audit');
+        auditRows = res.rows || [];
+        box.innerHTML = auditRows.length === 0
+          ? `<div style="color:#94a3b8;text-align:center;padding:24px;">ยังไม่มีประวัติการบันทึกข้อมูล</div>`
+          : auditRows.map(a => `
+            <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;">
+              <strong>${a.time}</strong> • <span style="color:#0284c7;font-weight:700;">[${a.action}]</span> ${a.detail}
+              <span style="color:#64748b;">(โดย: ${a.actor})</span>
+            </div>`).join('');
+      } catch (err) {
+        box.innerHTML = `<div style="color:#dc2626;padding:16px;">โหลดประวัติไม่สำเร็จ: ${err.message}</div>`;
+      }
     }
 
     function switchTab(tab) {
@@ -1192,7 +1232,7 @@
       document.getElementById('globalFilterBar').classList.toggle('hidden', !['dashboard', 'logs', 'report'].includes(tab));
       if (tab === 'report') renderReport();
       if (tab === 'catalog') renderCatalog();
-      if (tab === 'audit') renderAudit();
+      if (tab === 'audit') loadAuditFromServer();
     }
 
     function copySummary() {
@@ -1213,7 +1253,7 @@
         r.hn || '',
         r.issue || '',
         r.channel || '',
-        r.cause || '',
+        r.causeType || '',
         r.dept || '',
         Number(r.amount) || 0,
         r.status || '',
